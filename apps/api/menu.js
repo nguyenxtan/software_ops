@@ -23,14 +23,13 @@ export default function menu(role, content, view) {
 <aside id="sidebar">
   <div class="brand">${icon('M2 7 12 2 22 7 12 12zM2 12l10 5 10-5M2 17l10 5 10-5')}<b>SNP <span>Ops</span><small>Operations App</small></b><button class="mobile" aria-label="Đóng menu" onclick="toggle(false)">×</button></div>
   <nav><small>Hoá đơn điện tử</small>${link(invoice)}
-  ${owner ? '<small>QUẢN TRỊ</small>' + link(access) + link(logs) : '<small>Cá nhân</small>' + link(logs)}
   <small>CÔNG CỤ DỮ LIỆU</small>${Object.values(tools).map(link).join('')}
-  <small>PHẢN HỒI</small>${link(feedback)}</nav>
+  ${owner ? '<small>QUẢN TRỊ</small>' + link(access) + link(logs) + link(feedback) : '<small>Cá nhân</small>' + link(logs) + '<small>PHẢN HỒI</small>' + link(feedback)}</nav>
   <form method="post" action="/menu"><button>${icon('M10 3H3v18h7M8 12h13l-5-5m5 5-5 5')}Đăng xuất</button></form>
 </aside>
 <button class="shade" aria-label="Đóng" onclick="toggle(false)"></button>
 <header><button id="openNav" class="mobile" aria-label="Mở menu" aria-controls="sidebar" aria-expanded="false" onclick="toggle(true)">☰</button>
-<b data-group="${current === logs ? (owner ? 'Quản trị' : 'Cá nhân') : current === invoice ? 'Hoá đơn điện tử' : current === access ? 'Quản trị' : tool ? 'Công cụ dữ liệu' : 'Phản hồi'}">${current[1]}</b><div class="role">${owner ? 'Chủ hệ thống' : admin ? 'Admin' : 'Người dùng'}${icon('M16 8a4 4 0 1 1-8 0 4 4 0 0 1 8 0M4 21a8 7 0 0 1 16 0')}</div></header>
+<b data-group="${current === logs ? (owner ? 'Quản trị' : 'Cá nhân') : current === invoice ? 'Hoá đơn điện tử' : tool ? 'Công cụ dữ liệu' : current === access || owner ? 'Quản trị' : 'Phản hồi'}">${current[1]}</b><div class="role">${owner ? 'Chủ hệ thống' : admin ? 'Admin' : 'Người dùng'}${icon('M16 8a4 4 0 1 1-8 0 4 4 0 0 1 8 0M4 21a8 7 0 0 1 16 0')}</div></header>
 <main>${tool ? toolPage(tool[0]) : current === logs ? logPage(owner) : content || remark}</main>
 <script>
 function toggle(open) {
