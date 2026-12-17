@@ -1,12 +1,13 @@
 import {esc} from './issue-list.js'
 const $=id=>document.getElementById(id)
 const tool=document.querySelector('[data-tool]').dataset.tool
-const out=$('output')
+const out=$('output')||document.createElement('textarea')
 
 // Problems go to the shared error log (Nhật ký lỗi) under this tool's menu.
 function logIssue(id){
   fetch('/api/remark-errors?menu=tools-'+tool,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify([[1,id]])}).catch(()=>{})
 }
+const getData=id=>$(id).value.replace(/'/g,'').replace(/,/g,'\n').split(/\r?\n/).map(x=>x.trim()).filter(Boolean)
 let toastTimer
 function toast(msg,type='ok'){
   const t=$('toast')
@@ -25,7 +26,7 @@ async function copyText(text){
 }
 let updateMeta=function(){
   const v=out.value
-  $('outMeta').textContent=v?v.split('\n').length.toLocaleString('vi-VN')+' dòng · '+v.length.toLocaleString('vi-VN')+' ký tự':''
+  if($('outMeta'))$('outMeta').textContent=v?v.split('\n').length.toLocaleString('vi-VN')+' dòng · '+v.length.toLocaleString('vi-VN')+' ký tự':''
 }
 function setOutput(value,copy=true){
   out.value=value;updateMeta()
@@ -33,18 +34,29 @@ function setOutput(value,copy=true){
   out.scrollIntoView({behavior:'smooth',block:'nearest'})
   if(copy&&value)copyText(value).then(()=>toast('Đã có kết quả và tự copy')).catch(()=>fail('Có kết quả nhưng không tự copy được','COPY_FAIL'))
 }
+// Line-number gutters that follow the textarea scroll.
+const editors=[...document.querySelectorAll('.editor')].map(ed=>{
+  const ta=ed.querySelector('textarea'),g=ed.querySelector('.gutter')
+  const draw=()=>{g.textContent=Array.from({length:Math.max(1,ta.value.split('\n').length)},(_,i)=>i+1).join('\n');g.scrollTop=ta.scrollTop}
+  ta.addEventListener('input',draw);ta.addEventListener('scroll',()=>g.scrollTop=ta.scrollTop)
+  draw();return draw
+})
+const counts={input:'inMeta',col1:'mainMeta',col2:'checkMeta'}
+const recount=()=>{for(const [id,m] of Object.entries(counts))if($(id)&&$(m)){const n=getData(id).length;$(m).textContent=n?n.toLocaleString('vi-VN')+' giá trị':''}}
+const redraw=()=>{editors.forEach(d=>d());recount()}
+const baseMeta=updateMeta;updateMeta=()=>{baseMeta();redraw()}
+for(const id of Object.keys(counts))$(id)?.addEventListener('input',recount)
 out.oninput=updateMeta
-$('copyOut').onclick=()=>{
+if($('copyOut'))$('copyOut').onclick=()=>{
   if(!out.value)return toast('Output đang trống','warn')
   copyText(out.value).then(()=>toast('Đã copy dữ liệu')).catch(()=>fail('Không thể copy','COPY_FAIL'))
 }
-$('clearOut').onclick=()=>{out.value='';updateMeta()}
+if($('clearOut'))$('clearOut').onclick=()=>{out.value='';updateMeta()}
 
-const getData=id=>$(id).value.replace(/'/g,'').replace(/,/g,'\n').split(/\r?\n/).map(x=>x.trim()).filter(Boolean)
 function clearAll(){
   for(const id of ['input','col1','col2','jsonInput'])if($(id))$(id).value=''
   if($('stats'))$('stats').innerHTML=''
-  if($('txtFile')){$('txtFile').value='';$('fileInfo').textContent='';$('colPicker').hidden=true;$('colPreview').textContent='';txtRows=[]}
+  if($('txtFile')){$('txtFile').value='';$('colPicker').hidden=true;$('colPreview').textContent='';txtRows=[]}
   out.value='';updateMeta();toast('Đã xoá tất cả','info')
 }
 
@@ -105,7 +117,7 @@ if($('txtFile')){
     const i=+$('colSelect').value
     const values=txtRows.slice(1).map(r=>(r[i]||'').trim()).filter(Boolean)
     if(!values.length)return fail('Cột này không có dữ liệu','FILE_EMPTY')
-    if(b.dataset.extract==='input'){$('input').value=values.join('\n');toast(`Đã đưa ${values.length} giá trị vào Input`)}
+    if(b.dataset.extract==='input'){$('input').value=values.join('\n');redraw();toast(`Đã đưa ${values.length} giá trị vào Input`)}
     else setOutput(values.join('\n'))
   }
 }
@@ -120,7 +132,7 @@ if($('xlsFile')){
     catch{return fail('Không đọc được file này','FILE_READ')}
     fileName=file.name
     $('sheetSelect').innerHTML=wb.SheetNames.map((n,i)=>`<option value="${i}">${esc(n)}</option>`).join('')
-    $('xlsInfo').textContent=file.name
+    $('xlsInfo').textContent=file.name;$('xlsDrop').classList.add('loaded')
     $('xlsControls').hidden=false
     loadSheet();toast('Đã đọc file')
   }
@@ -157,7 +169,7 @@ if($('xlsFile')){
     batches=[];batchRows=[]
     for(let i=0;i<list.length;i+=size){const p=list.slice(i,i+size);batches.push(p.map(x=>x.v));batchRows.push(p.map(x=>x.row))}
     done=batches.map(()=>false)
-    $('batchList').innerHTML=batches.map((b,i)=>`<div class="batch" id="batch-${i}"><div><b>Phần ${i+1}/${batches.length}</b><small>Giá trị ${i*size+1}–${i*size+b.length} (${b.length} dòng)</small></div><button type="button" class="primary" data-batch="${i}">Copy</button></div>`).join('')
+    $('batchList').innerHTML=batches.map((b,i)=>`<div class="batch" id="batch-${i}"><span class="num">${i+1}</span><div><b>Phần ${i+1}/${batches.length}</b><small>Giá trị ${i*size+1}–${i*size+b.length} (${b.length} dòng)</small></div><button type="button" class="primary" data-batch="${i}">Copy</button></div>`).join('')
     for(const b of document.querySelectorAll('[data-batch]'))b.onclick=()=>copyBatch(+b.dataset.batch)
     progress();toast(`Đã chia ${list.length} giá trị thành ${batches.length} phần`)
   }
@@ -168,7 +180,8 @@ if($('xlsFile')){
   }).catch(()=>fail('Không thể copy','COPY_FAIL'))
   const progress=()=>{
     const n=done.filter(Boolean).length
-    $('splitProgress').innerHTML=`<span class="badge ${n===batches.length?'ok':''}">Hoàn thành: ${n}/${batches.length}</span>`+(n?` <button type="button" id="exportBtn">Xuất Excel bôi màu ${n} phần đã copy</button>`:'')
+    const pct=Math.round(n/batches.length*100)
+    $('splitProgress').innerHTML=`<div class="pHead"><b>${n===batches.length?'Hoàn thành tất cả':'Đã copy'} ${n}/${batches.length} phần</b><span class="sp"></span>${n?`<button type="button" class="primary" id="exportBtn">Xuất Excel bôi màu ${n} phần</button>`:'<small>Bấm Copy từng phần bên dưới</small>'}</div><div class="bar"><i style="width:${pct}%"></i></div>`
     if(n)$('exportBtn').onclick=exportMarked
   }
   async function exportMarked(){
@@ -270,15 +283,6 @@ if(tool==='xml'){
   // Converted XML is always shown beautified.
   const convert=run.xml
   run.xml=()=>{const before=out.value;convert();if(out.value && out.value!==before){beautifyXml(true);copyText(out.value).catch(()=>{})}}
-  // Line-number gutters that follow the textarea scroll.
-  for(const ed of document.querySelectorAll('.editor')){
-    const ta=ed.querySelector('textarea'),g=ed.querySelector('.gutter')
-    const draw=()=>{const n=Math.max(1,ta.value.split('\n').length);g.textContent=Array.from({length:n},(_,i)=>i+1).join('\n');g.scrollTop=ta.scrollTop}
-    ta.addEventListener('input',draw);ta.addEventListener('scroll',()=>g.scrollTop=ta.scrollTop)
-    ta.addEventListener('change',draw);ed.draw=draw;draw()
-  }
-  const redraw=()=>document.querySelectorAll('.editor').forEach(e=>e.draw())
-  const meta=updateMeta;updateMeta=()=>{meta();redraw()}
   const clear=run.clear
   run.clear=()=>{clear();check()}
   check()
