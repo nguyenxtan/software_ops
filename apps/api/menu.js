@@ -16,10 +16,10 @@ export default function menu(role, content, view) {
 <html lang="vi">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>${current[1]} · Snpops.app</title>
+<title>${current[1]} · SNP Operations App</title>
 <link rel="stylesheet" href="/workspace.css">
 <aside id="sidebar">
-  <div class="brand">${icon('M2 7 12 2 22 7 12 12zM2 12l10 5 10-5M2 17l10 5 10-5')}Snpops<span>.app</span><button class="mobile" aria-label="Đóng menu" onclick="toggle(false)">×</button></div>
+  <div class="brand">${icon('M2 7 12 2 22 7 12 12zM2 12l10 5 10-5M2 17l10 5 10-5')}<b>SNP <span>Ops</span><small>Operations App</small></b><button class="mobile" aria-label="Đóng menu" onclick="toggle(false)">×</button></div>
   <nav><small>Hoá đơn điện tử</small>${link(invoice)}
   ${owner ? '<small>QUẢN TRỊ</small>' + link(access) + link(logs) : '<small>Cá nhân</small>' + link(logs)}
   <small>PHẢN HỒI</small>${link(feedback)}</nav>

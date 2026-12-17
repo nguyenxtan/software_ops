@@ -67,7 +67,7 @@ export async function emailAuth(request, env, session, action) {
     if(!saved.meta.changes)return reply(429)
     try{
       await env.EMAIL.send({
-        from:'no-reply@auth.snpops.app',to:email,subject:purpose==='reset'?'Đặt lại mật khẩu Snpops.app':'Xác minh đăng ký Snpops.app',
+        from:'no-reply@auth.snpops.app',to:email,subject:purpose==='reset'?'Đặt lại mật khẩu SNP Operations App':'Xác minh đăng ký SNP Operations App',
         text:'Mã xác minh của bạn là '+code+'. Mã có hiệu lực trong 10 phút. Không chia sẻ mã này. Nếu bạn không yêu cầu, hãy bỏ qua email.'
       })
     }catch{

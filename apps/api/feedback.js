@@ -30,7 +30,7 @@ export async function feedback(request, user, db) {
   const form = (notice = '', status = 200, draft = '') => page(`
     <section class="compose">${notice ? `<p role="status">${notice}</p>` : ''}
     <form method="post" action="/feedback">
-      <label for="message">Bạn muốn cải thiện điều gì ở Snpops?</label>
+      <label for="message">Bạn muốn cải thiện điều gì ở SNP Ops?</label>
       <textarea id="message" name="message" rows="6" required maxlength="2000" placeholder="Nhập góp ý của bạn…">${escape(draft)}</textarea>
       <div class="inbox"><p>Chủ hệ thống sẽ thấy email ${escape(user.email)}.</p><output id="count">${draft.length}/2000</output></div>
       <p>Không gửi mật khẩu hoặc dữ liệu nội bộ.</p>

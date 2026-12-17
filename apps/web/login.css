@@ -5,6 +5,8 @@ section{width:min(100%,402px);padding:34px;background:white;border-radius:14px;b
 .brand{display:flex;align-items:center;font-weight:750;font-size:21px;letter-spacing:-1px}
 .brand svg{margin-right:9px}
 .brand svg,.brand span{color:#007968}
+.brand b{display:flex;flex-wrap:wrap;column-gap:6px;line-height:1.05;letter-spacing:-.5px}
+.brand small{flex-basis:100%;font-size:10px;font-weight:600;letter-spacing:.14em;text-transform:uppercase;color:#6b8191;margin-top:4px}
 h1{font-size:27px;letter-spacing:-.9px;line-height:1.2;margin:32px 0 7px}
 p{margin:0;color:#526778;font-size:13px}
 #google,button{margin-top:24px;min-height:40px}
