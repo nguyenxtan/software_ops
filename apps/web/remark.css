@@ -1,0 +1,21 @@
+.panel{background:#fff;border:1px solid #e2e7ef;border-radius:14px;padding:22px;margin:16px 0;box-shadow:0 3px 14px #15233a0a}
+h1{font-size:25px;margin:0 0 8px}.muted{color:#64748b;font-size:14px;line-height:1.5}
+.drop{border:2px dashed #9aa9bd;border-radius:12px;padding:28px;text-align:center;background:#fafcff}
+input[type=file]{max-width:100%;margin:14px auto}
+main button{border:0;border-radius:9px;padding:11px 16px;background:#007968;color:white;font-weight:600;cursor:pointer}
+button:disabled{opacity:.45;cursor:not-allowed}.secondary{background:#e9eef7;color:#1e293b}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}.stat{background:#f8fafc;border-radius:10px;padding:14px}.stat b{display:block;font-size:25px;margin-top:5px}.stat.clickable{cursor:pointer;border:1px solid transparent;transition:.15s}.stat.clickable:hover{border-color:#8aa7d8;transform:translateY(-1px)}.stat.clickable.active{outline:2px solid #007968;background:#eef4ff}.stat-hint{font-size:11px;color:#64748b;margin-top:5px}
+.good{color:#16803c}.bad{color:#c62828}.warn{color:#a15c00}
+table{width:100%;border-collapse:collapse;font-size:13px;table-layout:fixed}
+th,td{padding:10px;border-bottom:1px solid #e7ebf1;text-align:left;vertical-align:top;white-space:normal;overflow-wrap:anywhere;word-break:break-word;line-height:1.5}
+th{background:#f5f7fb;position:sticky;top:0;z-index:1}
+th:nth-child(1),td:nth-child(1){width:8%}
+th:nth-child(2),td:nth-child(2){width:15%}
+th:nth-child(3),td:nth-child(3){width:15%}
+th:nth-child(4),td:nth-child(4){width:37%}
+th:nth-child(5),td:nth-child(5){width:25%}
+.tablebox{max-height:620px;overflow-y:auto;overflow-x:auto;border:1px solid #e7ebf1;border-radius:10px}
+.tablebox table{min-width:760px}.error{color:#b42318;font-weight:600}.pill{display:inline-block;border-radius:20px;padding:3px 8px;background:#fee4e2;color:#b42318}
+.rules li{margin:7px 0}.actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}
+@media(max-width:650px){.panel{padding:14px}.stats{grid-template-columns:1fr}}
+summary{cursor:pointer;font-weight:650}.drop{overflow-wrap:anywhere}.wrap{min-width:0}

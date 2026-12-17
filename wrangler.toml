@@ -12,3 +12,6 @@ binding = "ASSETS"
 binding = "DB"
 database_name = "snpops-feedback"
 database_id = "37d8e9fb-a15c-4d28-9e66-07d1d3626f93"
+
+[build]
+command = "npm run assets"

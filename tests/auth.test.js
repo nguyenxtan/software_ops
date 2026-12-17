@@ -60,10 +60,10 @@ test('menu filters admin items', async () => {
   const html = await pending.text()
   assert.doesNotMatch(html, /Quản lý tài liệu|Phân quyền|Hộp thư/)
   assert.match(html, /Góp ý/)
-  assert.equal(html.match(/view=/g).length, 6)
+  assert.equal(html.match(/view=/g).length, 8)
   const admin = menuResponse(await check({}))
   assert.equal(admin.status, 200)
-  assert.equal((await admin.text()).match(/view=/g).length, 7)
+  assert.equal((await admin.text()).match(/view=/g).length, 9)
 })
 
 test('feedback persists with verified email, visible only in admin inbox', async () => {

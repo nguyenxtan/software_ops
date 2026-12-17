@@ -4,3 +4,7 @@ UploadTool kiểm tra tệp ngay trên trình duyệt khi có thể. Không gử
 Mỗi quy tắc có mã ổn định, phiên bản, hệ thống, mức độ, mô tả, cách sửa, ví dụ đúng/sai và liên kết tra cứu. Kết quả chỉ rõ trang tính, dòng, cột khi áp dụng. Tách mã quy tắc khỏi câu chữ hiển thị. Không cố định số dòng.
 
 Ví dụ giả lập UPLOAD.DATE.INVALID → web đánh dấu ô lỗi → người dùng chọn Xem hướng dẫn → lõi tra theo hệ thống, phiên bản mẫu và mã quy tắc → trả mục hướng dẫn đã duyệt. SNPApp gửi cùng mã với quyền tương ứng sẽ thấy cùng nguồn. Nếu chưa có tài liệu, vẫn hiển thị lỗi kiểm tra xác định được và ghi nhận thiếu hướng dẫn.
+
+## Hoá đơn điện tử · Kiểm tra remark v1
+
+Mẫu v1 dùng trang tính đầu tiên, bắt buộc REMARK_TEXT, tùy chọn INVOICE_GID và REMARK_GID. Giới hạn 10 MB, 64 MB theo thông tin giải nén ZIP và 2 triệu ô trong vùng dữ liệu. Bỏ qua dòng không có “vận chuyển”. Ví dụ đúng “Vận chuyển từ A đến B (Biển kiểm soát: TEST)”. Nếu thêm “Bill 123” sau B, kết quả là lỗi REMARK.FORBIDDEN. Xóa phần này để sửa. Các lỗi REMARK.* trong apps/web/remark-rules.js đều chặn dòng hợp lệ và có mô tả tại mục Quy tắc kiểm tra trên /menu?view=remark.
