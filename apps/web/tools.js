@@ -222,3 +222,34 @@ function convertJsonToXml(){
   else if(text.includes('DriverId')||text.includes('PowerUnitId'))setOutput(envelope('Shipment')+`\n\t\t<ship:ShipmentFleetAssign>\n${body}\t\t</ship:ShipmentFleetAssign>`+suffix)
   else fail('Không nhận ra loại message: cần EventDate hoặc DriverId / PowerUnitId','XML_TYPE')
 }
+
+if(tool==='xml'){
+  const input=$('jsonInput')
+  const kind=t=>t.includes('EventDate')?'Shipment Status':(t.includes('DriverId')||t.includes('PowerUnitId'))?'Fleet Assign':''
+  const check=()=>{
+    const t=input.value.trim(),d=$('detect'),err=$('jsonErr')
+    $('jsonMeta').textContent=t?t.split('\n').length+' dòng':''
+    err.hidden=true
+    if(!t){d.dataset.state='empty';d.textContent='Chưa có JSON';return}
+    try{JSON.parse(t)}catch(e){d.dataset.state='bad';d.textContent='JSON chưa hợp lệ';err.textContent=e.message;err.hidden=false;return}
+    const k=kind(t)
+    d.dataset.state=k?'ok':'warn'
+    d.textContent=k?'Nhận dạng: '+k:'Không nhận ra loại message'
+  }
+  input.oninput=check
+  input.onkeydown=e=>{if(e.key==='Enter'&&(e.ctrlKey||e.metaKey)){e.preventDefault();convertJsonToXml()}}
+  $('formatJson').onclick=()=>{
+    try{input.value=JSON.stringify(JSON.parse(input.value),null,2);check()}
+    catch{fail('JSON không hợp lệ','JSON_INVALID')}
+  }
+  $('downloadXml').onclick=()=>{
+    if(!out.value)return toast('Chưa có XML để tải','warn')
+    const a=document.createElement('a')
+    a.href=URL.createObjectURL(new Blob([out.value],{type:'application/xml'}))
+    a.download=(kind(input.value).replace(' ','')||'otm')+'.xml';a.click()
+    setTimeout(()=>URL.revokeObjectURL(a.href),1000)
+  }
+  const clear=run.clear
+  run.clear=()=>{clear();check()}
+  check()
+}

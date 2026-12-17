@@ -64,13 +64,31 @@ const pages = {
     <div id="batchList" class="batches"></div>
   </div>
 </section>`,
-  xml:`<section class="panel">
-  <p class="meta">Shipment Status nhận theo <code>EventDate</code> · Fleet Assign nhận theo <code>DriverId</code> / <code>PowerUnitId</code>.</p>
-  <label>JSON input<textarea id="jsonInput" class="tall" placeholder='{"data": { ... }}' spellcheck="false"></textarea></label>
-  <div class="actions">
-    <button type="button" class="primary" data-run="xml">Convert to XML</button>
-    <button type="button" class="danger" data-run="clear">Xoá JSON</button>
+  xml:`<section class="panel xmlTool">
+  <div class="xmlBar">
+    <span class="detect" id="detect" data-state="empty">Chưa có JSON</span>
+    <span class="sp"></span>
+    <button type="button" id="formatJson">Định dạng JSON</button>
+    <button type="button" class="danger" data-run="clear">Xoá</button>
   </div>
+  <div class="xmlGrid">
+    <div class="pane">
+      <div class="paneHead"><b>JSON input</b><small id="jsonMeta"></small></div>
+      <textarea id="jsonInput" placeholder='{"data": { ... }}' spellcheck="false"></textarea>
+      <p class="paneErr" id="jsonErr" hidden></p>
+    </div>
+    <div class="convert"><button type="button" class="primary" data-run="xml" title="Ctrl/⌘ + Enter">Convert →</button></div>
+    <div class="pane">
+      <div class="paneHead"><b>SOAP XML</b><small id="outMeta"></small><span class="sp"></span>
+        <button type="button" id="copyOut">Copy</button><button type="button" id="downloadXml">Tải .xml</button><button type="button" id="clearOut" hidden>Xoá</button></div>
+      <textarea id="output" placeholder="XML hiện ở đây…" spellcheck="false" readonly></textarea>
+    </div>
+  </div>
+  <ul class="xmlHelp">
+    <li><b>Shipment Status</b>: JSON có <code>EventDate</code> → namespace <code>OTM/ShipmentStatus</code>, tự thêm <code>Description = rework</code>.</li>
+    <li><b>Fleet Assign</b>: JSON có <code>DriverId</code> hoặc <code>PowerUnitId</code> → namespace <code>OTM/Shipment</code>.</li>
+    <li>Nội dung lấy từ khoá <code>data</code>. Phím tắt: <kbd>Ctrl</kbd>/<kbd>⌘</kbd> + <kbd>Enter</kbd>.</li>
+  </ul>
 </section>`
 }
 
@@ -79,7 +97,7 @@ export function toolPage(view){
   return `<link rel="stylesheet" href="/tools.css">
   <div class="wrap tools" data-tool="${id}">
   <h1>${title}</h1><p>${intro} Dữ liệu chỉ xử lý trong trình duyệt.</p>
-  ${pages[id]}${output}
+  ${pages[id]}${id === 'xml' ? '' : output}
   <div id="toast" role="status" aria-live="polite"></div></div>
   ${id === 'split' ? '<script src="/sheetjs.js"></script><script src="/exceljs.js"></script>' : ''}
   <script type="module" src="/tools.js"></script>`
