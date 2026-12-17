@@ -54,21 +54,31 @@ export async function users(request, actor, db) {
     UNION ALL SELECT id,email,role,'active' AS kind FROM users
   ) WHERE email<>? AND instr(lower(email),lower(?))>0 ORDER BY kind DESC,id DESC LIMIT 26 OFFSET ?`)
     .bind(actor.email,q,offset).all()
+  const stats = await db.prepare(`SELECT
+      (SELECT count(*) FROM users WHERE email<>? AND role='admin') AS admins,
+      (SELECT count(*) FROM users WHERE email<>? AND role<>'admin') AS members,
+      (SELECT count(*) FROM pending_users) AS pending`).bind(actor.email,actor.email).first()
   const link = n => '/users?q='+encodeURIComponent(q)+'&amp;offset='+n
+  const initial = email => escape(email.slice(0,1).toUpperCase())
+  const saved = url.searchParams.get('saved')
   const rows = results.slice(0,25).map(({id,email,role,kind}) => `
     <form class="person" method="post" action="${link(offset)}">
       <input type="hidden" name="kind" value="${kind}">
       <input type="hidden" name="id" value="${id}">
       <input type="hidden" name="email" value="${escape(email)}">
+      <i class="avatar">${initial(email)}</i>
       <div><strong>${escape(email)}</strong>
-      <p>${role === 'admin' ? 'Admin' : 'Người dùng'}${kind === 'pending' ? ' · Chờ đăng nhập' : ''}${url.searchParams.get('saved') === kind + id ? ' · Đã lưu' : ''}</p></div>
-      <select name="role" aria-label="Vai trò của ${escape(email)}">
+      <p><em class="role ${role}">${role === 'admin' ? 'Admin' : 'Người dùng'}</em><em class="state ${kind}">${kind === 'pending' ? 'Chờ đăng nhập' : 'Đã đăng nhập'}</em>${saved === kind + id ? '<em class="saved">✓ Đã lưu</em>' : ''}</p></div>
+      <select name="role" aria-label="Vai trò của ${escape(email)}" onchange="this.form.querySelector('button').disabled=this.value===this.dataset.role" data-role="${role}">
         <option value="user">Người dùng</option>
         <option value="admin" ${role === 'admin' ? 'selected' : ''}>Admin</option>
-      </select><button>Lưu</button>
+      </select><button disabled>Lưu</button>
     </form>`).join('')
+  const notice = {added:'Đã thêm tài khoản chờ đăng nhập.',duplicate:'Email đã có trong danh sách. Vai trò hiện tại được giữ nguyên.'}[url.searchParams.get('notice')]
   const content = `<h1>Quản lý người dùng</h1>
     <p>Chỉ chủ hệ thống được phân quyền và đọc hộp thư góp ý.</p>
+    <div class="userStats"><div><b>${stats.admins}</b>Admin</div><div><b>${stats.members}</b>Người dùng</div><div><b>${stats.pending}</b>Chờ đăng nhập</div></div>
+    ${notice ? `<p class="notice" role="status">${notice}</p>` : ''}
     <section class="directory">
       <h2>Thêm bằng email</h2>
       <form class="lookup" method="post" action="/users">
@@ -78,16 +88,14 @@ export async function users(request, actor, db) {
         <button>Thêm người dùng</button>
       </form>
       <p>Quyền có hiệu lực khi đăng nhập đúng email. Hệ thống không gửi thư mời.</p>
-      ${url.searchParams.get('notice') === 'added' ? '<p role="status">Đã thêm tài khoản chờ đăng nhập.</p>' : ''}
-      ${url.searchParams.get('notice') === 'duplicate' ? '<p role="status">Email đã có trong danh sách. Vai trò hiện tại được giữ nguyên.</p>' : ''}
     </section>
     <section class="directory">
-      <h2>Danh sách tài khoản</h2>
-      <div class="person"><strong>${escape(actor.email)}</strong><span>Chủ hệ thống · Cố định</span></div>
-      <form class="lookup" action="/users"><input type="search" name="q" maxlength="254" placeholder="Tìm theo email" aria-label="Tìm theo email" value="${escape(q)}"><button>Tìm</button>${q ? '<a href="/users">Xóa lọc</a>' : ''}</form>
-      ${rows || `<p>${q ? 'Không tìm thấy tài khoản.' : 'Chưa có tài khoản khác. Thêm email ở trên để cấp quyền trước.'}</p>`}
-      ${offset ? `<a href="${link(Math.max(0,offset-25))}">← Trang trước</a>` : ''}
-      ${results.length > 25 ? `<a href="${link(offset+25)}">Trang sau →</a>` : ''}
+      <div class="dirHead"><h2>Danh sách tài khoản</h2>
+      <form class="lookup" action="/users"><input type="search" name="q" maxlength="254" placeholder="Tìm theo email" aria-label="Tìm theo email" value="${escape(q)}"><button>Tìm</button>${q ? '<a href="/users">Xóa lọc</a>' : ''}</form></div>
+      <div class="person owner"><i class="avatar">${initial(actor.email)}</i><div><strong>${escape(actor.email)}</strong><p><em class="role owner">Chủ hệ thống</em><em class="state">Cố định</em></p></div></div>
+      ${rows || `<p class="empty">${q ? 'Không tìm thấy tài khoản.' : 'Chưa có tài khoản khác. Thêm email ở trên để cấp quyền trước.'}</p>`}
+      <nav class="pager">${offset ? `<a href="${link(Math.max(0,offset-25))}">← Trang trước</a>` : ''}
+      ${results.length > 25 ? `<a href="${link(offset+25)}">Trang sau →</a>` : ''}</nav>
     </section>`
   return new Response(menu(actor.role,content,'access'),{headers})
 }
