@@ -1,0 +1,49 @@
+import menu from './menu.js'
+
+const escape = value => value.replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;')
+const date = new Intl.DateTimeFormat('vi-VN', {
+  timeZone: 'Asia/Ho_Chi_Minh', dateStyle: 'short', timeStyle: 'short'
+})
+
+export async function feedback(request, user, db) {
+  const admin = user.role === 'admin'
+  const url = new URL(request.url)
+  const page = (content, status = 200) => new Response(menu(admin,
+    '<h1>' + (admin ? 'Hộp thư góp ý' : 'Góp ý') + '</h1><a href="/menu">← Menu vận hành</a>' + content
+  ), { status, headers: { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'private, no-store' } })
+
+  if (admin) {
+    if (request.method !== 'GET') return page('', 405)
+    const before = Number(url.searchParams.get('before'))
+    const { results } = await db.prepare(
+      'SELECT * FROM feedback WHERE id < ? ORDER BY id DESC LIMIT 21'
+    ).bind(Number.isSafeInteger(before) && before > 0 ? before : Number.MAX_SAFE_INTEGER).all()
+    const list = results.slice(0, 20).map(row =>
+      `<article><strong>${escape(row.email)}</strong><time>${date.format(row.created * 1000)} · Giờ Việt Nam</time><p>${escape(row.message)}</p></article>`
+    ).join('')
+    return page('<a class="link" href="/feedback">Cập nhật danh sách ↻</a>' +
+      (!before ? '<script>setInterval(() => { if (!document.hidden && !scrollY && !getSelection().toString()) location.reload() }, 30000)</script>' : '') +
+      (list || '<section>Chưa có góp ý nào.</section>') +
+      (results.length > 20 ? `<a href="?before=${results[19].id}">Góp ý cũ hơn →</a>` : ''))
+  }
+
+  const form = (notice = '', status = 200, draft = '') => page(`
+    <section>${notice ? `<p role="status">${notice}</p>` : ''}
+    <form method="post" action="/feedback">
+      <label for="message">Bạn muốn cải thiện điều gì ở Snpops?</label>
+      <textarea id="message" name="message" rows="6" required maxlength="2000" placeholder="Nhập góp ý của bạn…">${escape(draft)}</textarea>
+      <p>Quản trị viên sẽ thấy nội dung và email ${escape(user.email)}. Vui lòng không gửi mật khẩu hoặc dữ liệu nội bộ.</p>
+      <button>Gửi góp ý</button>
+    </form></section>`, status)
+
+  if (request.method === 'GET') return form(url.searchParams.has('sent') ? 'Đã gửi góp ý đến quản trị viên. Cảm ơn bạn!' : '')
+  if (request.method !== 'POST') return page('', 405)
+  if (Number(request.headers.get('content-length')) > 32000) return form('Nội dung quá dài.', 413)
+  const message = new URLSearchParams(await request.text()).get('message')?.trim()
+  if (!message || message.length > 2000 || message.includes('\0')) return form('Vui lòng nhập từ 1 đến 2.000 ký tự.', 400)
+  const result = await db.prepare(`INSERT INTO feedback(email,message)
+    SELECT ?,? WHERE NOT EXISTS (SELECT 1 FROM feedback WHERE email=? AND created > unixepoch()-15)`)
+    .bind(user.email, message, user.email).run()
+  if (!result.meta.changes) return form('Vui lòng chờ 15 giây rồi gửi lại.', 429, message)
+  return new Response(null, { status: 303, headers: { Location: '/feedback?sent=1' } })
+}

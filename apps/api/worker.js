@@ -1,3 +1,4 @@
+import { feedback } from './feedback.js'
 import menu from './menu.js'
 import { createRemoteJWKSet, jwtVerify } from 'jose'
 
@@ -18,7 +19,7 @@ export async function identity(token, env, verifier = keys) {
   if (payload.email_verified !== true || typeof payload.email !== 'string' || !payload.email) throw Error()
   return {
     email: payload.email,
-    role: payload.email === env.ADMIN_EMAIL ? 'admin' : 'pending'
+    role: payload.email === env.ADMIN_EMAIL ? 'admin' : 'user'
   }
 }
 
@@ -33,10 +34,17 @@ export default {
     const session = (value, age) => ({
       'Set-Cookie': cookie + '=' + value + '; Secure; HttpOnly; SameSite=Lax; Path=/; Max-Age=' + age
     })
-    if (pathname === '/menu') {
+    if (pathname === '/menu' || pathname === '/feedback') {
       const headers = { 'Cache-Control': 'private, no-store', Location: '/login' }
-      if (post) return new Response(null, { status: 303, headers: { ...headers, ...session('', 0) } })
+      if (post && pathname === '/menu') return new Response(null, { status: 303, headers: { ...headers, ...session('', 0) } })
       const user = await identity(readToken(request), env).catch(() => null)
+      if (user && pathname === '/feedback') {
+        try {
+          return await feedback(request, user, env.DB)
+        } catch {
+          return new Response('Không thể xử lý góp ý. Vui lòng thử lại.', { status: 503 })
+        }
+      }
       return menuResponse(user)
     }
     if (post && pathname === '/api/logout') return respond({}, 200, session('', 0))
@@ -57,8 +65,8 @@ export default {
 
 export function menuResponse(user) {
   const headers = { 'Cache-Control': 'private, no-store' }
-  if (user?.role !== 'admin') {
+  if (!user) {
     return new Response(null, { status: 302, headers: { ...headers, Location: '/login' } })
   }
-  return new Response(menu, { headers: { ...headers, 'Content-Type': 'text/html; charset=utf-8' } })
+  return new Response(menu(user.role === 'admin'), { headers: { ...headers, 'Content-Type': 'text/html; charset=utf-8' } })
 }
