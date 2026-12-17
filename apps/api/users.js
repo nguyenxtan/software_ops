@@ -36,15 +36,6 @@ export async function users(request, actor, db) {
       const status = result.meta.changes ? 'added' : 'duplicate'
       return new Response(null,{status:303,headers:{...headers,Location:'/users?notice='+status+'&q='+encodeURIComponent(email)}})
     }
-    if (data.get('action') === 'revoke') {
-      if (!Number.isSafeInteger(id) || id <= 0) return error(400,'Tài khoản không hợp lệ.')
-      const account = await db.prepare('SELECT google_sub,email FROM users WHERE id=? AND email=?').bind(id,data.get('email') || '').first()
-      if (!account || account.email === actor.email) return error(409,'Tài khoản đã thay đổi. Hãy tải lại danh sách.')
-      await db.prepare('DELETE FROM sessions WHERE subject=?').bind(account.google_sub).run()
-      await db.prepare('DELETE FROM email_sessions WHERE uid=?').bind(id).run()
-      url.searchParams.set('saved','revoked'+id)
-      return new Response(null,{status:303,headers:{...headers,Location:url.pathname+url.search}})
-    }
     if (!Number.isSafeInteger(id) || id <= 0 || !['admin','user'].includes(role))
       return error(400,'Tài khoản hoặc vai trò không hợp lệ.')
     const pending = data.get('kind') === 'pending'
@@ -76,16 +67,14 @@ export async function users(request, actor, db) {
   const link = (n,l=size) => '/users?q='+encodeURIComponent(q)+'&amp;limit='+l+'&amp;offset='+n
   const initial = email => escape(email.slice(0,1).toUpperCase())
   const saved = url.searchParams.get('saved')
-  const ownerInfo = await db.prepare(`SELECT count(*) AS open, max(last_seen) AS seen, max(created) AS last_login
-    FROM sessions WHERE email=? AND expires>unixepoch()`).bind(actor.email).first()
-  const vn = new Intl.DateTimeFormat('vi-VN',{timeZone:'Asia/Ho_Chi_Minh',hour:'2-digit',minute:'2-digit',day:'2-digit',month:'2-digit',year:'numeric'})
-  const ago = t => { const d = Math.floor(Date.now()/1000) - t
-    return d < 120 ? 'vừa xong' : d < 3600 ? Math.floor(d/60)+' phút trước' : d < 86400 ? Math.floor(d/3600)+' giờ trước' : d < 30*86400 ? Math.floor(d/86400)+' ngày trước' : vn.format(t*1000) }
-  const method = m => m === 'google' ? 'Google' : m === 'email' ? 'Email + mật khẩu' : ''
-  // Sign-in facts under each account: last login, method, last activity, open sessions.
-  const loginInfo = ({kind,last_login,last_method,logins,open,seen}) => kind === 'pending'
-    ? '<span class="login none">Chưa đăng nhập lần nào</span>'
-    : `<span class="login">${last_login ? `Đăng nhập lần cuối <b>${vn.format(last_login*1000)}</b>${method(last_method) ? ' qua '+method(last_method) : ''}${logins > 1 ? ' · '+logins+' lần' : ''}` : 'Chưa ghi nhận lần đăng nhập'}${seen ? ` · Hoạt động ${ago(seen)}` : ''}${open ? ` · <span class="live">${open} phiên đang mở</span>` : ''}</span>`
+  const ownerInfo = await db.prepare(`SELECT max(last_seen) AS seen FROM sessions WHERE email=? AND expires>unixepoch()`).bind(actor.email).first()
+  // Presence chip: online if active in the last 10 minutes, otherwise how long ago they left.
+  const presence = seen => {
+    if (!seen) return ''
+    const d = Math.floor(Date.now()/1000) - seen
+    if (d < 600) return '<em class="state online">Đang online</em>'
+    return `<em class="state away">Rời đi ${d < 3600 ? Math.floor(d/60)+' phút' : d < 86400 ? Math.floor(d/3600)+' giờ' : Math.floor(d/86400)+' ngày'} trước</em>`
+  }
   const rows = results.slice(0,size).map(({id,email,role,kind,...info}) => `
     <form class="person" method="post" action="${link(offset)}">
       <input type="hidden" name="kind" value="${kind}">
@@ -93,8 +82,7 @@ export async function users(request, actor, db) {
       <input type="hidden" name="email" value="${escape(email)}">
       <i class="avatar">${initial(email)}</i>
       <div><strong>${escape(email)}</strong>
-      <p><em class="role ${role}">${role === 'admin' ? 'Admin' : 'Người dùng'}</em><em class="state ${kind}">${kind === 'pending' ? 'Chờ đăng nhập' : 'Đã đăng nhập'}</em>${saved === kind + id ? '<em class="saved">✓ Đã lưu</em>' : saved === 'revoked' + id ? '<em class="saved">✓ Đã đăng xuất mọi thiết bị</em>' : ''}</p>${loginInfo({kind,...info})}</div>
-      ${kind === 'active' && info.open ? `<button name="action" value="revoke" class="revoke" formnovalidate title="Buộc đăng xuất ${escape(email)} trên mọi thiết bị" onclick="return confirm('Đăng xuất ${escape(email)} khỏi mọi thiết bị?')">Đăng xuất</button>` : ''}
+      <p><em class="role ${role}">${role === 'admin' ? 'Admin' : 'Người dùng'}</em>${kind === 'pending' ? '<em class="state pending">Chờ đăng nhập</em>' : presence(info.seen)}${saved === kind + id ? '<em class="saved">✓ Đã lưu</em>' : ''}</p></div>
       <select name="role" aria-label="Vai trò của ${escape(email)}" onchange="this.form.querySelector('button').disabled=this.value===this.dataset.role" data-role="${role}">
         <option value="user">Người dùng</option>
         <option value="admin" ${role === 'admin' ? 'selected' : ''}>Admin</option>
@@ -118,7 +106,7 @@ export async function users(request, actor, db) {
     <section class="directory">
       <div class="dirHead"><h2>Danh sách tài khoản</h2>
       <form class="lookup" action="/users"><input type="search" name="q" maxlength="254" placeholder="Tìm theo email" aria-label="Tìm theo email" value="${escape(q)}"><button>Tìm</button>${q ? '<a href="/users">Xóa lọc</a>' : ''}</form></div>
-      <div class="person owner"><i class="avatar">${initial(actor.email)}</i><div><strong>${escape(actor.email)}</strong><p><em class="role owner">Chủ hệ thống</em><em class="state">Cố định</em></p>${loginInfo({kind:'active',last_login:ownerInfo?.last_login,last_method:ownerInfo?.last_login?'google':null,logins:0,open:ownerInfo?.open||0,seen:ownerInfo?.seen})}</div></div>
+      <div class="person owner"><i class="avatar">${initial(actor.email)}</i><div><strong>${escape(actor.email)}</strong><p><em class="role owner">Chủ hệ thống</em>${presence(ownerInfo?.seen)}</p></div></div>
       ${rows || `<p class="empty">${q ? 'Không tìm thấy tài khoản.' : 'Chưa có tài khoản khác. Thêm email ở trên để cấp quyền trước.'}</p>`}
       ${offset || results.length > size ? `<nav class="pager"><span class="pageSize">Hiển thị ${[20,50,100].map(n=>n===size?`<b>${n}</b>`:`<a href="${link(0,n)}">${n}</a>`).join(' · ')} dòng</span>
       <span class="nav">${offset ? `<a href="${link(Math.max(0,offset-size))}">← Trước</a>` : '<span class="off">← Trước</span>'}<span>Trang ${Math.floor(offset/size)+1}</span>${results.length > size ? `<a href="${link(offset+size)}">Sau →</a>` : '<span class="off">Sau →</span>'}</span></nav>` : ''}
