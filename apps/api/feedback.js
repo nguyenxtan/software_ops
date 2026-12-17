@@ -18,6 +18,9 @@ export async function feedback(request, user, db) {
     const { results } = await db.prepare(
       'SELECT * FROM feedback WHERE id < ? ORDER BY id DESC LIMIT 21'
     ).bind(Number.isSafeInteger(before) && before > 0 ? before : Number.MAX_SAFE_INTEGER).all()
+    // Opening the newest page marks everything as read.
+    if (!before && results[0]) await db.prepare(`INSERT INTO inbox_seen(subject,last_id) VALUES(?,?)
+      ON CONFLICT(subject) DO UPDATE SET last_id=max(last_id,excluded.last_id)`).bind(user.subject, results[0].id).run()
     const list = results.slice(0, 20).map(row =>
       `<article><strong>${escape(row.email)}</strong><time>${date.format(row.created * 1000)} · Giờ Việt Nam</time><p>${escape(row.message)}</p></article>`
     ).join('')
@@ -48,4 +51,12 @@ export async function feedback(request, user, db) {
     .bind(user.email, message, user.email).run()
   if (!result.meta.changes) return form('Vui lòng chờ 15 giây rồi gửi lại.', 429, message)
   return new Response(null, { status: 303, headers: { Location: '/feedback?sent=1' } })
+}
+
+export async function unread(user, db) {
+  const row = await db.prepare(`SELECT count(*) AS count,
+      (SELECT email FROM feedback ORDER BY id DESC LIMIT 1) AS email,
+      (SELECT max(id) FROM feedback) AS latest
+    FROM feedback WHERE id > coalesce((SELECT last_id FROM inbox_seen WHERE subject=?),0)`).bind(user.subject).first()
+  return { count: row?.count || 0, latest: row?.latest || 0, email: row?.count ? row.email : '' }
 }

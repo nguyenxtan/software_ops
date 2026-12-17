@@ -123,3 +123,8 @@ main input[type=date]::-webkit-datetime-edit{padding:0}
 .pager .nav{display:flex;align-items:center;gap:10px}
 .pager .off{opacity:.45}
 .pager .range{font-variant-numeric:tabular-nums}
+
+nav a .count{margin-left:auto;min-width:20px;height:20px;padding:0 6px;box-sizing:border-box;border-radius:10px;background:#e5484d;color:#fff;font-size:11px;font-weight:700;display:grid;place-items:center;font-variant-numeric:tabular-nums}
+.inboxPop{position:fixed;right:20px;top:20px;z-index:60;display:block;width:min(320px,calc(100vw - 32px));box-sizing:border-box;background:#fff;border:1px solid #dfe7ed;border-left:4px solid #e5484d;border-radius:12px;padding:12px 14px;box-shadow:0 10px 30px #14374a26;color:#14374a;text-decoration:none;animation:pop .25s ease-out}
+.inboxPop b{display:block;font-size:14px}.inboxPop span{display:block;font-size:13px;color:#53697b;margin-top:2px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.inboxPop small{display:block;font-size:12px;color:#007666;margin-top:6px}
+@keyframes pop{from{opacity:0;transform:translateY(-8px)}}

@@ -1,7 +1,7 @@
 import {emailAuth,emailIdentity,revoke} from './email.js'
 import {errorLog} from './error-log.js'
 import { resolveRole, users } from './users.js'
-import { feedback } from './feedback.js'
+import { feedback, unread } from './feedback.js'
 import menu from './menu.js'
 import { createRemoteJWKSet, jwtVerify } from 'jose'
 
@@ -73,13 +73,18 @@ export default {
     }
     if (post && pathname === '/api/logout') return respond({}, 200, session('', 0))
     const login = post && pathname === '/api/login'
-    if (!login && !['/api/me', '/api/admin', '/api/remark-errors'].includes(pathname)) return respond({}, 404)
+    if (!login && !['/api/me', '/api/admin', '/api/remark-errors', '/api/feedback-unread'].includes(pathname)) return respond({}, 404)
     try {
       const token = login ? await request.text() :
         readToken(request)
       if (!token || token.length > 3900) return respond({}, 401)
       const user = await (login ? identity(token,env) : currentUser(token,env))
       if (pathname === '/api/admin' && user.role === 'user') return respond({}, 403)
+      if (pathname === '/api/feedback-unread') {
+        if (user.role !== 'owner') return respond({}, 403)
+        try { return respond(await unread(user, env.DB)) }
+        catch { return respond({}, 503) }
+      }
       if (pathname === '/api/remark-errors') {
         try { return await errorLog(request, env.DB, user) }
         catch { return respond({},503) }

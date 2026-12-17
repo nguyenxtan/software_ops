@@ -72,6 +72,7 @@ test('feedback persists with verified email, visible only in admin inbox', async
   const { feedback } = await import('../apps/api/feedback.js')
   const sqlite = new DatabaseSync(':memory:')
   sqlite.exec(readFileSync('migrations/0001-feedback.sql', 'utf8'))
+  sqlite.exec(readFileSync('migrations/0009-inbox-seen.sql', 'utf8'))
   const db = { prepare: sql => ({ bind: (...args) => ({
     run: () => ({ meta: sqlite.prepare(sql).run(...args) }),
     all: () => ({ results: sqlite.prepare(sql).all(...args) })
@@ -142,4 +143,18 @@ test('owner can preassign by verified email only once and edit before first logi
   assert.equal((await post(owner,{action:'edit',kind:'pending',id,email:second,role:'user'})).status,303)
   assert.equal((await check({email:second,sub:'891'})).role,'user')
   assert.equal(sqliteRoles.prepare('SELECT count(*) AS n FROM pending_users').get().n,0)
+})
+
+test('owner inbox shows unread count until opened', async () => {
+  const { feedback, unread } = await import('../apps/api/feedback.js')
+  const db = new DatabaseSync(':memory:')
+  db.exec(readFileSync('migrations/0001-feedback.sql','utf8')); db.exec(readFileSync('migrations/0009-inbox-seen.sql','utf8'))
+  const D = { prepare: sql => ({ bind: (...a) => ({ first: () => db.prepare(sql).get(...a), run: () => ({ meta: db.prepare(sql).run(...a) }), all: () => ({ results: db.prepare(sql).all(...a) }) }) }) }
+  const owner = { role:'owner', email:'o@x', subject:'o' }
+  db.prepare("INSERT INTO feedback(email,message) VALUES('a@x','hi'),('b@x','yo')").run()
+  assert.deepEqual(await unread(owner, D), { count: 2, latest: 2, email: 'b@x' })
+  await feedback(new Request('https://x/feedback'), owner, D)
+  assert.equal((await unread(owner, D)).count, 0)
+  db.prepare("INSERT INTO feedback(email,message) VALUES('c@x','new')").run()
+  assert.equal((await unread(owner, D)).count, 1)
 })

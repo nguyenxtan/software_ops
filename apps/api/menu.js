@@ -44,6 +44,29 @@ addEventListener('keydown', e => { if(e.key === 'Escape') toggle(false) })
 matchMedia('(max-width: 800px)').onchange = () => toggle(false)
 // Open the date picker from anywhere in the field, not just the icon.
 addEventListener('click', e => { const d = e.target.closest?.('input[type=date]'); try { d?.showPicker() } catch {} })
+${owner ? `// Unread feedback: badge on the inbox link, count in the tab title, popup when new mail arrives.
+let lastSeen = 0; try { lastSeen = Number(sessionStorage.getItem('inboxLatest') || 0) } catch {}
+const inbox = document.querySelector('nav a[href="/feedback"]'), baseTitle = document.title
+async function pollInbox() {
+  try {
+    const r = await fetch('/api/feedback-unread', { cache: 'no-store' })
+    if (!r.ok) return
+    const { count, latest, email } = await r.json()
+    inbox.querySelector('.count')?.remove()
+    if (count) inbox.insertAdjacentHTML('beforeend', '<span class="count">' + (count > 99 ? '99+' : count) + '</span>')
+    document.title = (count ? '(' + count + ') ' : '') + baseTitle
+    if (lastSeen && latest > lastSeen && count && location.pathname !== '/feedback') {
+      const box = document.createElement('a')
+      box.className = 'inboxPop'; box.href = '/feedback'
+      box.innerHTML = '<b>Có góp ý mới</b><span></span><small>Bấm để mở Hộp thư góp ý</small>'
+      box.querySelector('span').textContent = 'Từ ' + email
+      document.body.append(box); setTimeout(() => box.remove(), 10000)
+    }
+    lastSeen = latest; try { sessionStorage.setItem('inboxLatest', latest) } catch {}
+  } catch {}
+}
+pollInbox(); setInterval(() => { if (!document.hidden) pollInbox() }, 60000)
+addEventListener('visibilitychange', () => { if (!document.hidden) pollInbox() })` : ''}
 onpageshow = e => { if(e.persisted) location.reload() }
 </script></html>`
 }
