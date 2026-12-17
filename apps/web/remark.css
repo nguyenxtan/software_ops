@@ -121,3 +121,4 @@ blockquote span[data-label]:before{display:block;content:attr(data-label);positi
 .logTable .issues{margin:0;padding-left:16px}
 @media(max-width:640px){.logEntry summary{grid-template-columns:14px auto 1fr;row-gap:4px}.logEntry .who,.logEntry .menuName{grid-column:2/-1}.logEntry .chips{grid-column:2}.logEntry .total{grid-column:3}}
 .panel.upload{border-top:3px solid #007666}
+.logTable th:first-child{width:70px}.logTable th:nth-child(2){width:auto}
