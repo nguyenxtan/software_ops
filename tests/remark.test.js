@@ -127,20 +127,18 @@ test('log menu migration preserves historical entries and limits personal views'
 })
 
 import {highlight} from '../apps/web/remark-highlight.js'
-test('inline hints preserve source text and cover multiple errors',()=>{
-  for(const [text,hints] of [
-    ['Cước vận chuyển từ Cảng A - kho B (Biển kiểm soát: TEST)',['thiếu “đến”']],
-    ['Vận chuyển Cảng A đến B (Biển kiểm soát: TEST)'.normalize('NFD'),[]],
-    ['Vận chuyển Cảng A - kho B (Biển kiểm soát: )',['thiếu “đến”','trống']],
-    ['Vận chuyển A B',['thiếu / sai BKS']],
-    ['Vận chuyển từ đến B Bill (Biển kiểm soát: TEST) xyz',['thiếu điểm đi','>Bill</mark>','nội dung thừa']],
-    ['Vận chuyển đến B từ A (Biển kiểm soát: TEST)',['sai thứ tự']],
-    ['Vận chuyển từ A đến (Biển kiểm soát: TEST)',['thiếu điểm đến']]
+test('highlight marks only valid syntax and preserves source text',()=>{
+  for(const [text,marks] of [
+    ['Cước vận chuyển từ Cảng A đến kho B (Biển kiểm soát: 15H1)',['>từ Cảng A</mark>','>đến kho B</mark>','>(Biển kiểm soát: 15H1)</mark>']],
+    ['Vận chuyển từ Cảng A - kho B (Biển kiểm soát: )',[]],
+    ['Vận chuyển lưu kho Cảng A đến B (Biển kiểm soát: X)'.normalize('NFD'),['>(Biển kiểm soát: X)</mark>']],
+    ['Vận chuyển đến B từ A (Biển kiểm soát: )',[]]
   ]){
     const html=highlight(text,validate(text))
     assert.equal(html.replace(/<[^>]+>/g,''),text)
-    for(const hint of hints)assert.ok(html.includes(hint),hint)
+    assert.equal((html.match(/<mark/g)||[]).length,marks.length,text)
+    for(const m of marks)assert.ok(html.normalize('NFC').includes(m),m)
+    assert.doesNotMatch(html,/missing|fault/)
   }
-  assert.doesNotMatch(highlight('Vận chuyển lưu kho bãi Cảng A đến B (Biển kiểm soát: X)',['FROM']),/missing|mark/)
-  assert.doesNotMatch(highlight('Vận chuyển Cảng <img> đến B',['FROM']),/<img>/)
+  assert.doesNotMatch(highlight('Vận chuyển từ <img> đến B',[]),/<img>/)
 })

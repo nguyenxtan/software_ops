@@ -100,5 +100,4 @@ blockquote span[data-label]:before{display:block;content:attr(data-label);positi
 .category{display:block;font-size:12px;color:#007666;margin-bottom:4px}
 .logEntry summary{display:list-item}
 .annotated{line-height:1.65}
-.annotated .fault{background:#ffedcb;color:#613d0a;border-bottom:1px solid #d7a552;border-radius:2px;box-decoration-break:clone;-webkit-box-decoration-break:clone}
-.missing::before{content:attr(data-note);display:inline-block;margin:0 3px;padding:0 4px;border:1px dashed #d9958c;border-radius:4px;color:#9b312a;background:#fff2ef;font-size:11px;font-weight:650;line-height:1.45;user-select:none}
+.annotated .ok,.excerpt .ok{background:#e3f4ea;color:#14532d;border-radius:2px;box-decoration-break:clone;-webkit-box-decoration-break:clone}
