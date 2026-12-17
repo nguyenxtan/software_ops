@@ -20,3 +20,7 @@ command = "npm run assets"
 [[send_email]]
 name = "EMAIL"
 allowed_sender_addresses = ["no-reply@auth.snpops.app"]
+
+[[r2_buckets]]
+binding = "FILES"
+bucket_name = "snpops-feedback-files"

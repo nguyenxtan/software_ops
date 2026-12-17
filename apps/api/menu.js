@@ -51,7 +51,7 @@ async function pollInbox() {
   try {
     const r = await fetch('/api/feedback-unread', { cache: 'no-store' })
     if (!r.ok) return
-    const { count, latest, email } = await r.json()
+    const { count, latest, email, title } = await r.json()
     inbox.querySelector('.count')?.remove()
     if (count) inbox.insertAdjacentHTML('beforeend', '<span class="count">' + (count > 99 ? '99+' : count) + '</span>')
     document.title = (count ? '(' + count + ') ' : '') + baseTitle
@@ -59,7 +59,7 @@ async function pollInbox() {
       const box = document.createElement('a')
       box.className = 'inboxPop'; box.href = '/feedback'
       box.innerHTML = '<b>Có góp ý mới</b><span></span><small>Bấm để mở Hộp thư góp ý</small>'
-      box.querySelector('span').textContent = 'Từ ' + email
+      box.querySelector('span').textContent = (title ? title + ' · ' : '') + 'Từ ' + email
       document.body.append(box); setTimeout(() => box.remove(), 10000)
     }
     lastSeen = latest; try { sessionStorage.setItem('inboxLatest', latest) } catch {}

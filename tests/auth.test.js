@@ -73,14 +73,16 @@ test('feedback persists with verified email, visible only in admin inbox', async
   const sqlite = new DatabaseSync(':memory:')
   sqlite.exec(readFileSync('migrations/0001-feedback.sql', 'utf8'))
   sqlite.exec(readFileSync('migrations/0009-inbox-seen.sql', 'utf8'))
+  sqlite.exec(readFileSync('migrations/0010-feedback-files.sql', 'utf8'))
   const db = { prepare: sql => ({ bind: (...args) => ({
+    first: () => sqlite.prepare(sql).get(...args),
     run: () => ({ meta: sqlite.prepare(sql).run(...args) }),
     all: () => ({ results: sqlite.prepare(sql).all(...args) })
   }) }) }
   const user = await check({ email: 'user@example.com' })
   const admin = await check({})
   const call = (who, message) => feedback(new Request('https://example.com/feedback',
-    message === undefined ? {} : { method: 'POST', body: new URLSearchParams({ message, email: 'fake' }) }
+    message === undefined ? {} : { method: 'POST', body: new URLSearchParams({ subject: 'Tiêu đề', message, email: 'fake' }) }
   ), who, db)
   assert.equal((await call(user, ' ')).status, 400)
   assert.equal((await call(user, '<script>private</script>')).status, 303)
@@ -148,13 +150,39 @@ test('owner can preassign by verified email only once and edit before first logi
 test('owner inbox shows unread count until opened', async () => {
   const { feedback, unread } = await import('../apps/api/feedback.js')
   const db = new DatabaseSync(':memory:')
-  db.exec(readFileSync('migrations/0001-feedback.sql','utf8')); db.exec(readFileSync('migrations/0009-inbox-seen.sql','utf8'))
+  db.exec(readFileSync('migrations/0001-feedback.sql','utf8')); db.exec(readFileSync('migrations/0009-inbox-seen.sql','utf8')); db.exec(readFileSync('migrations/0010-feedback-files.sql','utf8'))
   const D = { prepare: sql => ({ bind: (...a) => ({ first: () => db.prepare(sql).get(...a), run: () => ({ meta: db.prepare(sql).run(...a) }), all: () => ({ results: db.prepare(sql).all(...a) }) }) }) }
   const owner = { role:'owner', email:'o@x', subject:'o' }
   db.prepare("INSERT INTO feedback(email,message) VALUES('a@x','hi'),('b@x','yo')").run()
-  assert.deepEqual(await unread(owner, D), { count: 2, latest: 2, email: 'b@x' })
+  assert.deepEqual(await unread(owner, D), { count: 2, latest: 2, email: 'b@x', title: '' })
   await feedback(new Request('https://x/feedback'), owner, D)
   assert.equal((await unread(owner, D)).count, 0)
   db.prepare("INSERT INTO feedback(email,message) VALUES('c@x','new')").run()
   assert.equal((await unread(owner, D)).count, 1)
+})
+
+test('feedback with subject and attachments: allowed types stored, spoofed files rejected', async () => {
+  const { feedback } = await import('../apps/api/feedback.js')
+  const db = new DatabaseSync(':memory:')
+  for (const f of ['0001-feedback.sql','0009-inbox-seen.sql','0010-feedback-files.sql']) db.exec(readFileSync('migrations/' + f,'utf8'))
+  const D = { prepare: sql => ({ bind: (...a) => ({ first: () => db.prepare(sql).get(...a), run: () => ({ meta: db.prepare(sql).run(...a) }), all: () => ({ results: db.prepare(sql).all(...a) }) }) }) }
+  const store = new Map()
+  const bucket = { put: async (k, v) => store.set(k, await new Response(v).arrayBuffer()), get: async k => store.has(k) ? { body: store.get(k) } : null }
+  const user = { role:'user', email:'u@x', subject:'u' }, owner = { role:'owner', email:'o@x', subject:'o' }
+  const send = (subject, files) => { const fd = new FormData(); fd.set('subject', subject); fd.set('message', 'Nội dung'); for (const f of files) fd.append('files', f); return feedback(new Request('https://x/feedback', { method:'POST', body: fd }), user, D, bucket) }
+  const png = new File([new Uint8Array([0x89,0x50,0x4E,0x47,1,2])], 'a.png')
+  const fakePdf = new File(['<html>'], 'x.pdf')
+  const exe = new File(['MZ'], 'x.exe')
+  assert.equal((await send('', [])).status, 400)
+  assert.equal((await send('Lỗi', [fakePdf])).status, 400)
+  assert.equal((await send('Lỗi', [exe])).status, 400)
+  assert.equal((await send('Lỗi màn hình', [png, new File(['ghi chú'], 'n.md')])).status, 303)
+  assert.equal(db.prepare('SELECT count(*) n FROM feedback_files').get().n, 2)
+  const inbox = await (await feedback(new Request('https://x/feedback'), owner, D, bucket)).text()
+  assert.match(inbox, /Lỗi màn hình/); assert.match(inbox, /a\.png/)
+  const id = db.prepare("SELECT id FROM feedback_files WHERE ext='png'").get().id
+  assert.equal((await feedback(new Request('https://x/feedback/file?id=' + id), user, D, bucket)).status, 403)
+  const dl = await feedback(new Request('https://x/feedback/file?id=' + id), owner, D, bucket)
+  assert.equal(dl.headers.get('Content-Type'), 'image/png')
+  assert.match(dl.headers.get('Content-Disposition'), /^attachment/)
 })

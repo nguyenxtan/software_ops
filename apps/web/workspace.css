@@ -128,3 +128,46 @@ nav a .count{margin-left:auto;min-width:20px;height:20px;padding:0 6px;box-sizin
 .inboxPop{position:fixed;right:20px;top:20px;z-index:60;display:block;width:min(320px,calc(100vw - 32px));box-sizing:border-box;background:#fff;border:1px solid #dfe7ed;border-left:4px solid #e5484d;border-radius:12px;padding:12px 14px;box-shadow:0 10px 30px #14374a26;color:#14374a;text-decoration:none;animation:pop .25s ease-out}
 .inboxPop b{display:block;font-size:14px}.inboxPop span{display:block;font-size:13px;color:#53697b;margin-top:2px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.inboxPop small{display:block;font-size:12px;color:#007666;margin-top:6px}
 @keyframes pop{from{opacity:0;transform:translateY(-8px)}}
+/* Feedback compose */
+.compose form{display:flex;flex-direction:column;gap:6px}
+.compose label{margin-top:10px}
+.compose label:first-of-type{margin-top:0}
+.compose input#subject{font-size:15px;font-weight:600}
+.compose .hint{font-weight:400;color:#6b8191;font-size:12px;margin-left:6px}
+.compose p.ok{background:#eaf5f3;color:#00695c;border-radius:8px;padding:10px 14px;font-size:13px}
+.compose p.err{background:#fff3f0;color:#9b312a;border-radius:8px;padding:10px 14px;font-size:13px;border-left:4px solid #c0392b}
+.compose .note{color:#8a5a00}
+.attach{position:relative;display:flex!important;flex-direction:column;align-items:center;gap:4px;padding:18px;border:1.5px dashed #7fc4b8;background:#eef9f6;border-radius:10px;font-weight:400!important;font-size:13px!important;color:#53697b;cursor:pointer;text-align:center}
+.attach:hover,.attach.over{background:#e1f4ef;border-color:#008979}
+.attach b{color:#006e61}
+.attach small{font-size:11.5px;color:#8297a6;letter-spacing:.02em}
+.attach input{position:absolute;inset:0;opacity:0;cursor:pointer;width:100%;height:100%;margin:0;padding:0;border:0}
+.picked{list-style:none;margin:0;padding:0;display:grid;gap:6px}
+.picked li{display:flex;align-items:center;gap:10px;border:1px solid #e1e9ef;border-radius:8px;padding:8px 10px;font-size:13px}
+.picked li.bad{background:#fff3f0;border-color:#f3c5bc}
+.picked li.warn{color:#8a5a00;background:#fff7e8;border-color:#f3d9a4}
+.picked button{margin-left:auto;border:0;background:transparent;font-size:18px;color:#8297a6;cursor:pointer;padding:0 6px;min-height:28px}
+.ext{flex:none;min-width:38px;height:30px;padding:0 4px;box-sizing:border-box;border-radius:6px;background:#e4ecfd;color:#2a4aa8;font:700 10.5px/30px ui-monospace,monospace;text-align:center}
+.fname{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;display:block}
+.fname small{display:block;font-size:11.5px;color:#8297a6}
+.compose button#send{align-self:flex-start;margin-top:6px;min-height:40px;padding:0 22px}
+/* Inbox mail cards */
+article.mail{padding:0;overflow:hidden}
+article.mail .mailHead{display:block;padding:16px 20px 12px;border-bottom:1px solid #eef2f5;background:#fbfcfd}
+article.mail h2{margin:0 0 8px;font-size:16px;color:#14374a}
+article.mail h2 em{color:#8297a6;font-weight:500}
+.from{display:flex;align-items:center;gap:10px;font-size:13px}
+.from .avatar{width:28px;height:28px;font-size:12px}
+.from time{margin-left:auto;color:#8297a6}
+article.mail .body{margin:0;padding:16px 20px;line-height:1.6}
+.attachments{padding:12px 20px 16px;border-top:1px dashed #e1e9ef}
+.attachments>small{display:block;font-size:12px;color:#6b8191;margin-bottom:8px}
+.attachments>div{display:flex;flex-wrap:wrap;gap:8px}
+a.file{display:flex;align-items:center;gap:10px;max-width:260px;border:1px solid #e1e9ef;border-radius:8px;padding:8px 10px;text-decoration:none;color:#14374a;font-size:13px;background:#fff}
+a.file:hover{border-color:#8fcfc2;background:#f3fbf8}
+a.file img{width:44px;height:44px;object-fit:cover;border-radius:6px;flex:none;background:#eef2f5}
+
+.compose small,.picked small,.attachments small,a.file small,.fname small{letter-spacing:normal;text-transform:none}
+article.mail .from{display:flex;align-items:center;gap:10px;padding:0;margin:0}
+article.mail .from .avatar{display:grid;place-items:center;margin:0}
+article.mail p.body{margin:0!important;padding:16px 20px!important}

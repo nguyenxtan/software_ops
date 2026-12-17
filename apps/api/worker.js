@@ -50,7 +50,7 @@ export default {
       catch { return respond({},503) }
     }
     if(post && ['/menu','/api/logout'].includes(pathname))await revoke(readToken(request),env.DB)
-    if (['/menu', '/feedback', '/users', '/logs'].includes(pathname)) {
+    if (['/menu', '/feedback', '/feedback/file', '/users', '/logs'].includes(pathname)) {
       const headers = { 'Cache-Control': 'private, no-store', Location: '/' }
       if (post && pathname === '/menu') return new Response(null, { status: 303, headers: { ...headers, ...session('', 0) } })
       const user = await currentUser(readToken(request), env).catch(() => null)
@@ -61,9 +61,9 @@ export default {
           return new Response('Không thể quản lý người dùng. Vui lòng thử lại.', { status: 503 })
         }
       }
-      if (user && pathname === '/feedback') {
+      if (user && pathname.startsWith('/feedback')) {
         try {
-          return await feedback(request, user, env.DB)
+          return await feedback(request, user, env.DB, env.FILES)
         } catch {
           return new Response('Không thể xử lý góp ý. Vui lòng thử lại.', { status: 503 })
         }
