@@ -37,7 +37,7 @@ test('menu redirects guests and forged sessions to login', async () => {
   const { default: worker } = await import('../apps/api/worker.js')
   for (const Cookie of ['', '__Host-snpops=forged']) {
     const response = await worker.fetch(new Request('https://example.com/menu', { headers: { Cookie } }), env)
-    assert.equal(response.headers.get('location'), '/login')
+    assert.equal(response.headers.get('location'), '/')
     assert.equal(await response.text(), '')
   }
 })

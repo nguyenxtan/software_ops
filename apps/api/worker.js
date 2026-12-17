@@ -35,7 +35,7 @@ export default {
       'Set-Cookie': cookie + '=' + value + '; Secure; HttpOnly; SameSite=Lax; Path=/; Max-Age=' + age
     })
     if (pathname === '/menu' || pathname === '/feedback') {
-      const headers = { 'Cache-Control': 'private, no-store', Location: '/login' }
+      const headers = { 'Cache-Control': 'private, no-store', Location: '/' }
       if (post && pathname === '/menu') return new Response(null, { status: 303, headers: { ...headers, ...session('', 0) } })
       const user = await identity(readToken(request), env).catch(() => null)
       if (user && pathname === '/feedback') {
@@ -66,7 +66,7 @@ export default {
 export function menuResponse(user, view) {
   const headers = { 'Cache-Control': 'private, no-store' }
   if (!user) {
-    return new Response(null, { status: 302, headers: { ...headers, Location: '/login' } })
+    return new Response(null, { status: 302, headers: { ...headers, Location: '/' } })
   }
   return new Response(menu(user.role === 'admin', null, view), { headers: { ...headers, 'Content-Type': 'text/html; charset=utf-8' } })
 }

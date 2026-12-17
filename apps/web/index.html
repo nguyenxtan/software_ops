@@ -2,7 +2,7 @@
 <html lang="vi">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Snpops.app · Coming Soon</title>
+<title>Snpops.app · Đăng nhập</title>
 <style>
 body{margin:0;min-height:100svh;display:grid;place-items:center;background:radial-gradient(ellipse at 50% 110%,#10434c,transparent 65%),#071420;color:#f5faff;font-family:system-ui,sans-serif;text-align:center}
 main{padding:24px}
@@ -10,12 +10,18 @@ header{display:flex;align-items:center;justify-content:center;gap:10px;font-size
 h1{font-size:clamp(36px,10vw,104px);letter-spacing:-.065em;margin:32px 0 14px;line-height:1.1}
 span,svg{color:#53e4c1}
 p{margin:0;color:#bbced9;font-size:clamp(16px,2vw,20px);line-height:1.6}
-a{display:inline-block;margin-top:32px;color:#53e4c1;text-decoration:none;font-weight:600}
+
+main{background:#102232;border:1px solid #263f50;border-radius:24px;padding:44px 20px;width:min(360px,80vw)}
+h1{font-size:34px;letter-spacing:-.04em}
+p{font-size:16px;overflow-wrap:anywhere}
+#google{display:flex;justify-content:center;margin-top:24px}
 </style>
 <main>
 <header><svg width="34" height="34" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="3" stroke-linejoin="round" aria-hidden="true"><path d="M2 10 16 3 30 10 16 17Z M2 16 16 23 30 16 M2 22 16 29 30 22"/></svg>Snpops.app</header>
-<h1 lang="en">Coming Soon<span>.</span></h1>
-<p>Bộ công cụ hỗ trợ vận hành sắp ra mắt.</p>
-<a href="/login">Đăng nhập →</a>
+<h1>Đăng nhập</h1>
+<p aria-live="polite">Đang kiểm tra phiên đăng nhập…</p>
+<div id="google"></div>
+
 </main>
+<script type="module" src="/login.js"></script>
 </html>
