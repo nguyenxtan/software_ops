@@ -9,7 +9,7 @@ export async function feedback(request, user, db) {
   const owner = user.role === 'owner'
   const url = new URL(request.url)
   const page = (content, status = 200) => new Response(menu(user.role,
-    '<h1>' + (owner ? 'Hộp thư góp ý' : 'Góp ý') + '</h1><a href="/menu?view=remark">← Kiểm tra remark</a>' + content
+    '<h1>' + (owner ? 'Hộp thư góp ý' : 'Góp ý') + '</h1>' + content
   ), { status, headers: { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'private, no-store' } })
 
   if (owner) {
@@ -21,19 +21,21 @@ export async function feedback(request, user, db) {
     const list = results.slice(0, 20).map(row =>
       `<article><strong>${escape(row.email)}</strong><time>${date.format(row.created * 1000)} · Giờ Việt Nam</time><p>${escape(row.message)}</p></article>`
     ).join('')
-    return page('<a class="link" href="/feedback">Cập nhật danh sách ↻</a>' +
+    return page('<div class="inbox"><p>Góp ý mới nhất hiển thị trước.</p><a href="/feedback">↻ Làm mới</a></div>' +
       (!before ? '<script>setInterval(() => { if (!document.hidden && !scrollY && !getSelection().toString()) location.reload() }, 30000)</script>' : '') +
-      (list || '<section>Chưa có góp ý nào.</section>') +
+      (list || '<section class="empty"><strong>Chưa có góp ý nào</strong><p>Phản hồi từ người dùng sẽ xuất hiện tại đây.</p></section>') +
       (results.length > 20 ? `<a href="?before=${results[19].id}">Góp ý cũ hơn →</a>` : ''))
   }
 
   const form = (notice = '', status = 200, draft = '') => page(`
-    <section>${notice ? `<p role="status">${notice}</p>` : ''}
+    <section class="compose">${notice ? `<p role="status">${notice}</p>` : ''}
     <form method="post" action="/feedback">
       <label for="message">Bạn muốn cải thiện điều gì ở Snpops?</label>
       <textarea id="message" name="message" rows="6" required maxlength="2000" placeholder="Nhập góp ý của bạn…">${escape(draft)}</textarea>
-      <p>Chủ hệ thống sẽ thấy nội dung và email ${escape(user.email)}. Vui lòng không gửi mật khẩu hoặc dữ liệu nội bộ.</p>
+      <div class="inbox"><p>Chủ hệ thống sẽ thấy email ${escape(user.email)}.</p><output id="count">${draft.length}/2000</output></div>
+      <p>Không gửi mật khẩu hoặc dữ liệu nội bộ.</p>
       <button>Gửi góp ý</button>
+      <script>document.querySelector('#message').oninput = e => document.querySelector('#count').textContent = e.target.value.length + '/2000'</script>
     </form></section>`, status)
 
   if (request.method === 'GET') return form(url.searchParams.has('sent') ? 'Đã gửi góp ý đến chủ hệ thống. Cảm ơn bạn!' : '')

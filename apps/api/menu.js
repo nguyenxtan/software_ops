@@ -25,7 +25,7 @@ export default function menu(role, content, view) {
 </aside>
 <button class="shade" aria-label="Đóng" onclick="toggle(false)"></button>
 <header><button id="openNav" class="mobile" aria-label="Mở menu" aria-controls="sidebar" aria-expanded="false" onclick="toggle(true)">☰</button>
-<b>${current[1]}</b><div class="role">${owner ? 'Chủ hệ thống' : admin ? 'Admin' : 'Người dùng'}${icon('M16 8a4 4 0 1 1-8 0 4 4 0 0 1 8 0M4 21a8 7 0 0 1 16 0')}</div></header>
+<b data-group="${current === invoice ? 'Hoá đơn điện tử' : current === access ? 'Quản trị' : 'Phản hồi'}">${current[1]}</b><div class="role">${owner ? 'Chủ hệ thống' : admin ? 'Admin' : 'Người dùng'}${icon('M16 8a4 4 0 1 1-8 0 4 4 0 0 1 8 0M4 21a8 7 0 0 1 16 0')}</div></header>
 <main>${content || remark}</main>
 <script>
 function toggle(open) {

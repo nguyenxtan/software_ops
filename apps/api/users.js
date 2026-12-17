@@ -70,7 +70,7 @@ export async function users(request, actor, db) {
   const content = `<h1>Quản lý người dùng</h1>
     <p>Chỉ chủ hệ thống được phân quyền và đọc hộp thư góp ý.</p>
     <section class="directory">
-      <strong>Thêm người dùng bằng email</strong>
+      <h2>Thêm bằng email</h2>
       <form class="lookup" method="post" action="/users">
         <input type="hidden" name="action" value="add">
         <input type="email" required name="email" maxlength="254" placeholder="Email tài khoản Google" aria-label="Email tài khoản Google">
@@ -80,9 +80,12 @@ export async function users(request, actor, db) {
       <p>Quyền có hiệu lực khi đăng nhập đúng email. Hệ thống không gửi thư mời.</p>
       ${url.searchParams.get('notice') === 'added' ? '<p role="status">Đã thêm tài khoản chờ đăng nhập.</p>' : ''}
       ${url.searchParams.get('notice') === 'duplicate' ? '<p role="status">Email đã có trong danh sách. Vai trò hiện tại được giữ nguyên.</p>' : ''}
+    </section>
+    <section class="directory">
+      <h2>Danh sách tài khoản</h2>
       <div class="person"><strong>${escape(actor.email)}</strong><span>Chủ hệ thống · Cố định</span></div>
       <form class="lookup" action="/users"><input type="search" name="q" maxlength="254" placeholder="Tìm theo email" aria-label="Tìm theo email" value="${escape(q)}"><button>Tìm</button>${q ? '<a href="/users">Xóa lọc</a>' : ''}</form>
-      ${rows || `<p>${q ? 'Không tìm thấy tài khoản.' : 'Tài khoản khác sẽ xuất hiện sau khi đăng nhập Google.'}</p>`}
+      ${rows || `<p>${q ? 'Không tìm thấy tài khoản.' : 'Chưa có tài khoản khác. Thêm email ở trên để cấp quyền trước.'}</p>`}
       ${offset ? `<a href="${link(Math.max(0,offset-25))}">← Trang trước</a>` : ''}
       ${results.length > 25 ? `<a href="${link(offset+25)}">Trang sau →</a>` : ''}
     </section>`

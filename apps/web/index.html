@@ -3,25 +3,21 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#0a2032">
 <title>Đăng nhập · Snpops.app</title>
+<link rel="preload" href="/cat-lai.webp" as="image">
 <link rel="stylesheet" href="/login.css">
 </head>
 <body>
 <main>
-<section class="scene" aria-label="Snpops.app">
-<div class="brand"><svg width="36" height="36" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linejoin="round" aria-hidden="true"><path d="M2 10 16 3 30 10 16 17Z M2 16 16 23 30 16 M2 22 16 29 30 22"/></svg>Snpops<span>.app</span></div>
-<div class="headline">Công cụ hỗ trợ<br>vận hành<span>.</span></div>
-</section>
-<section class="login">
-<div class="box">
-<svg class="symbol" width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 4H5a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h5M9 12h12m-5-5 5 5-5 5" transform="translate(24 0) scale(-1 1)"/></svg>
-<h1>Đăng nhập</h1>
+<section aria-labelledby="title">
+<div class="brand"><svg width="28" height="28" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linejoin="round" aria-hidden="true"><path d="M2 10 16 3 30 10 16 17Z M2 16 16 23 30 16 M2 22 16 29 30 22"/></svg>Snpops<span>.app</span></div>
+<h1 id="title">Đăng nhập</h1>
 <p id="status" aria-live="polite">Đang kiểm tra phiên đăng nhập…</p>
 <div id="google"></div>
 <button hidden onclick="location.reload()">Thử lại</button>
 <noscript>Vui lòng bật JavaScript để đăng nhập.</noscript>
-<div class="note"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M12 2 3 6v6q1 6 9 10 8-4 9-10V6zM8 12l3 3 5-6"/></svg>Tệp Excel được kiểm tra ngay trên trình duyệt của bạn.</div>
-</div>
+<div class="note"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M12 2 3 6v6q1 6 9 10 8-4 9-10V6zM8 12l3 3 5-6"/></svg>Tệp Excel được xử lý trên trình duyệt và không gửi lên máy chủ.</div>
 </section>
 </main>
 <script type="module" src="/login.js"></script>

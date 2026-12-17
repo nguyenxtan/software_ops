@@ -1,17 +1,4 @@
-body{--rail:224px;background:#f7f9fb;font-size:14px}
-header{height:56px;padding:0 3.5%;font-size:13px}
-header b:before{content:"Hoá đơn điện tử   /   ";white-space:pre;color:#5a7081;font-weight:400}
-.brand{font-size:21px;padding:18px 10px 10px}
-nav a,aside form button{font-size:13px;padding:10px;gap:10px;border-radius:6px}
-nav small{font-size:10px;letter-spacing:1.1px}
-nav svg,.role svg{width:18px;height:18px}
-.role svg{box-sizing:content-box;padding:6px}
-.role{font-size:13px}
-main{padding:26px 3.5%;max-width:1370px}
 .wrap{font-size:13px;line-height:1.55;color:#20374a;container-type:inline-size}
-h1{font-size:25px;margin:0 0 4px;letter-spacing:-.7px}
-h2{font-size:15px;letter-spacing:-.2px;margin:0}
-p{font-size:13px;margin:4px 0 0;overflow-wrap:anywhere}
 code{font-size:12px;background:#e9eef3;color:#314b60;border-radius:4px;padding:2px 5px}
 .panel{margin-top:18px;background:white;border:1px solid #dce4eb;border-radius:10px;padding:18px 20px;box-shadow:0 1px 2px #102b4105}
 .bar,.filters,.local,#pages:not([hidden]){display:flex;align-items:center;gap:12px;justify-content:space-between}
@@ -75,4 +62,3 @@ blockquote span[data-label]:before{display:block;content:attr(data-label);positi
 .filters span{width:100%}
 #copy{padding:5px 7px}
 }
-@media(max-width:800px){header b:before{content:none}.role{font-size:0;gap:0}main{padding:20px 14px}h1{font-size:22px}}
