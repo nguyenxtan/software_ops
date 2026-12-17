@@ -3,6 +3,7 @@ import {errorLog} from './error-log.js'
 import { resolveRole, users } from './users.js'
 import { feedback, unread } from './feedback.js'
 import menu from './menu.js'
+import { createGoogleSession, googleSession, COOKIE_AGE } from './sessions.js'
 import { createRemoteJWKSet, jwtVerify } from 'jose'
 
 const keys = createRemoteJWKSet(new URL('https://www.googleapis.com/oauth2/v3/certs'))
@@ -34,7 +35,8 @@ export async function identity(token, env, verifier = keys) {
 
 const readToken = request => request.headers.get('Cookie')?.match(/(?:^|;\s*)__Host-snpops=([^;]+)/)?.[1]
 
-const currentUser = (token,env) => token?.startsWith('mail:') ? emailIdentity(token,env) : identity(token,env)
+const currentUser = (token,env) => token?.startsWith('mail:') ? emailIdentity(token,env)
+  : token?.startsWith('sess:') ? googleSession(token,env) : identity(token,env)
 
 export default {
   async fetch(request, env) {
@@ -89,7 +91,8 @@ export default {
         try { return await errorLog(request, env.DB, user) }
         catch { return respond({},503) }
       }
-      return respond({email:user.email,role:user.role}, 200, login ? session(token, 3600) : {})
+      if (login) return respond({email:user.email,role:user.role}, 200, session(await createGoogleSession(env.DB, user, request), COOKIE_AGE))
+      return respond({email:user.email,role:user.role})
     } catch {
       return respond({}, 401)
     }

@@ -9,6 +9,7 @@ import { users } from '../apps/api/users.js'
 const sqliteRoles = new DatabaseSync(':memory:')
 sqliteRoles.exec(readFileSync('migrations/0002-users.sql', 'utf8'))
 sqliteRoles.exec(readFileSync("migrations/0003-pending.sql", "utf8"))
+for (const f of ["0007-email.sql","0008-passwords.sql","0011-long-sessions.sql"]) sqliteRoles.exec(readFileSync("migrations/" + f, "utf8"))
 const DB = { prepare: sql => ({ bind: (...args) => ({
   first: () => sqliteRoles.prepare(sql).get(...args),
   run: () => ({ meta: sqliteRoles.prepare(sql).run(...args) }),

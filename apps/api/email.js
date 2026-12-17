@@ -1,14 +1,18 @@
 import {scryptSync,timingSafeEqual} from 'node:crypto'
+import {IDLE,COOKIE_AGE,touch,recordLogin,device} from './sessions.js'
 
 function derive(password,salt){
   return scryptSync(password,salt,32,{N:16384,r:8,p:5}).toString('hex')
 }
-async function signIn(db,session,email,id,encoded){
+async function signIn(db,session,email,id,encoded,request){
   const token='mail:'+crypto.randomUUID()+crypto.randomUUID()
-  const created=await db.prepare(`INSERT INTO email_sessions
-    SELECT ?,id,?,unixepoch()+3600 FROM users WHERE id=? AND email=? COLLATE NOCASE AND password_hash=?`)
-    .bind(await hash(token),email,id,email,encoded).run()
-  return created.meta.changes ? reply(200,{},session(token,3600)) : reply(401)
+  const created=await db.prepare(`INSERT INTO email_sessions(digest,uid,email,expires,created,last_seen,device)
+    SELECT ?,id,?,unixepoch()+?,unixepoch(),unixepoch(),? FROM users WHERE id=? AND email=? COLLATE NOCASE AND password_hash=?`)
+    .bind(await hash(token),email,IDLE,request?device(request):'',id,email,encoded).run()
+  if(!created.meta.changes)return reply(401)
+  const account=await db.prepare('SELECT google_sub FROM users WHERE id=?').bind(id).first()
+  if(account)await recordLogin(db,account.google_sub,email,'email')
+  return reply(200,{},session(token,COOKIE_AGE))
 }
 
 const hash = async value => {
@@ -47,7 +51,7 @@ export async function emailAuth(request, env, session, action) {
     if(!timingSafeEqual(encoder.encode(derive(password,salt)),encoder.encode(expected))||!account?.password_hash)return reply(401)
     await db.prepare('DELETE FROM email_limits WHERE bucket=? OR expires<=unixepoch()').bind(await hash('login:'+email)).run()
     await db.prepare('DELETE FROM email_sessions WHERE expires<=unixepoch()').run()
-    return signIn(db,session,email,account.id,account.password_hash)
+    return signIn(db,session,email,account.id,account.password_hash,request)
   }
   if(!['register','reset'].includes(purpose))return reply(400)
   if(action==='send'){
@@ -92,7 +96,7 @@ export async function emailAuth(request, env, session, action) {
       WHERE NOT EXISTS(SELECT 1 FROM users WHERE email=? COLLATE NOCASE)`)
       .bind('mail:'+crypto.randomUUID(),email,encoded,email).run()
     if(!created.meta.changes)return reply(409)
-    return signIn(db,session,email,created.meta.last_row_id,encoded)
+    return signIn(db,session,email,created.meta.last_row_id,encoded,request)
   }
   const updated=await db.prepare(`UPDATE users SET password_hash=? WHERE email=? COLLATE NOCASE
     AND (SELECT COUNT(*) FROM users WHERE email=? COLLATE NOCASE)=1`).bind(encoded,email,email).run()
@@ -102,12 +106,15 @@ export async function emailAuth(request, env, session, action) {
 }
 
 export async function emailIdentity(token,env){
+  const digest=await hash(token)
   const user=await env.DB.prepare(`SELECT u.google_sub AS subject,u.email,u.role
     FROM email_sessions s JOIN users u ON s.uid=u.id AND s.email=u.email COLLATE NOCASE
-    WHERE s.digest=? AND s.expires>unixepoch()`).bind(await hash(token)).first()
+    WHERE s.digest=? AND s.expires>unixepoch()`).bind(digest).first()
   if(!user || user.email.toLowerCase()===env.ADMIN_EMAIL.toLowerCase())throw Error()
+  await touch(env.DB,'email_sessions',digest)
   return user
 }
 export async function revoke(token,db){
   if(token?.startsWith('mail:'))await db.prepare('DELETE FROM email_sessions WHERE digest=?').bind(await hash(token)).run()
+  if(token?.startsWith('sess:'))await db.prepare('DELETE FROM sessions WHERE digest=?').bind(await hash(token)).run()
 }

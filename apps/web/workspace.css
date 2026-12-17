@@ -171,3 +171,11 @@ a.file img{width:44px;height:44px;object-fit:cover;border-radius:6px;flex:none;b
 article.mail .from{display:flex;align-items:center;gap:10px;padding:0;margin:0}
 article.mail .from .avatar{display:grid;place-items:center;margin:0}
 article.mail p.body{margin:0!important;padding:16px 20px!important}
+
+.person .login{display:block;font-size:12px;color:#6b8191;margin-top:6px;line-height:1.5}
+.person .login b{font-weight:600;color:#14374a}
+.person .login.none{color:#8a5a00}
+.person .live{color:#00695c;font-weight:600}
+.person .live::before{content:'';display:inline-block;width:6px;height:6px;border-radius:50%;background:#12a37f;margin-right:5px;vertical-align:1px}
+.person button.revoke{color:#b42318;border-color:#f1c4bd;background:#fff}
+.person button.revoke:hover{background:#fff3f0}
