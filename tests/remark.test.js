@@ -30,6 +30,10 @@ test('remark requires login and is the landing page for every role', async()=>{
 test('the highlighted example passes the remark rules', async () => {
   const html = await menuResponse({role:'user'}).text()
   const sample = html.match(/<blockquote>(.*?)<\/blockquote>/)[1]
-  assert.match(sample, /<strong>Cước vận chuyển<\/strong> <span>cont .*<\/span> <strong class="route"><mark>từ<\/mark>/)
-  assert.deepEqual(validate(sample.replace(/<[^>]+>/g,'')), [])
+  assert.equal(sample.match(/data-label=/g).length,5)
+  assert.match(sample, /<mark>từ<\/mark> Cảng Lạch Huyện/)
+  assert.match(sample, /<mark>đến<\/mark> kho bãi ICD Tân Cảng/)
+  const text = sample.replace(/<[^>]+>/g,'')
+  assert.equal(text,'Cước vận chuyển cont CSNU7996876 + TTHQ +Dịch vụ rút ruột + lưu kho bãi + Nâng hạ + phí CSHT + phí phủ bạt + dịch vụ phủ bạt từ Cảng Lạch Huyện đến kho bãi ICD Tân Cảng (Biển kiểm soát: 15H12218)')
+  assert.deepEqual(validate(text), [])
 })
