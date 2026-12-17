@@ -18,6 +18,7 @@ export const reasons = {
   EXPORT_FAIL:['TOOL','Lỗi khi xuất file Excel bôi màu'],
   JSON_INVALID:['TOOL','JSON không hợp lệ'],
   XML_INVALID:['TOOL','XML không hợp lệ'],
+  DATA_MISSING:['TOOL','JSON thiếu khoá data'],
   XML_TYPE:['TOOL','Không nhận ra loại message (cần EventDate hoặc DriverId / PowerUnitId)']
 }
 export function groups(ids){

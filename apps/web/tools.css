@@ -36,10 +36,6 @@
 .tools .outHead h2{margin:0;font-size:16px}
 .tools .outHead small{font-size:12px;font-weight:400;color:#6b8191;margin-left:8px}
 .tools .outHead span{display:flex;gap:6px}
-#toast{position:fixed;right:20px;bottom:20px;max-width:360px;padding:10px 14px;border-radius:8px;background:#14374a;color:#fff;font-size:13px;box-shadow:0 6px 20px #0003;opacity:0;transform:translateY(8px);transition:.2s;pointer-events:none;z-index:50}
-#toast.show{opacity:1;transform:none}
-#toast.error{background:#9b312a}
-#toast.warn{background:#8a5a00}
 @media(max-width:640px){.tools .row.two{grid-template-columns:1fr}.tools .row .narrow{flex:1 1 120px}.tools .panel{padding:14px}}
 .tools [hidden]{display:none!important}
 
@@ -141,3 +137,16 @@
 @media(max-width:1000px){.grid3{grid-template-columns:1fr}.grid3 .editor{height:240px}.settings{grid-template-columns:1fr 1fr}.settings button{grid-column:1/-1}}
 .pane .editor{flex:1 0 auto}
 .tools small{letter-spacing:normal;text-transform:none}.convert small{letter-spacing:.06em;text-transform:uppercase}.tools .batch small{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+
+#toast{position:fixed;right:20px;bottom:20px;width:min(400px,calc(100vw - 32px));display:flex;gap:12px;align-items:flex-start;padding:14px 12px 14px 14px;border-radius:12px;background:#fff;color:#14374a;border:1px solid #dfe7ed;border-left:4px solid #007666;box-shadow:0 10px 30px #14374a26;opacity:0;transform:translateY(10px);transition:.2s;pointer-events:none;z-index:50;font-size:13px;box-sizing:border-box}
+#toast.show{opacity:1;transform:none;pointer-events:auto}
+#toast b{display:block;font-size:13.5px;line-height:1.4}
+#toast p{margin:4px 0 0;color:#53697b;line-height:1.45;overflow-wrap:anywhere}
+#toast p.thint{color:#14374a;background:#f6f9fb;border-radius:6px;padding:6px 8px;margin-top:8px}
+#toast>div{flex:1;min-width:0}
+.ticon{width:22px;height:22px;border-radius:50%;display:grid;place-items:center;font:700 12px/1 inherit;color:#fff;background:#007666;flex:none;margin-top:1px}
+.tclose{border:0!important;background:transparent!important;color:#8297a6!important;font-size:18px!important;line-height:1;min-height:24px!important;padding:0 4px!important;cursor:pointer}
+.tclose:hover{color:#14374a!important}
+#toast.error{border-left-color:#c0392b}#toast.error .ticon{background:#c0392b}#toast.error p.thint{background:#fff3f0}
+#toast.warn{border-left-color:#d08a00}#toast.warn .ticon{background:#d08a00}
+#toast.info{border-left-color:#53697b}#toast.info .ticon{background:#53697b}
