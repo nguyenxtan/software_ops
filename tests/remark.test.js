@@ -26,3 +26,10 @@ test('remark requires login and is the landing page for every role', async()=>{
     assert.match(html,/id="download"/)
   }
 })
+
+test('the highlighted example passes the remark rules', async () => {
+  const html = await menuResponse({role:'user'}).text()
+  const sample = html.match(/<blockquote>(.*?)<\/blockquote>/)[1]
+  assert.match(sample, /<strong>Cước vận chuyển<\/strong> <span>cont .*<\/span> <strong class="route"><mark>từ<\/mark>/)
+  assert.deepEqual(validate(sample.replace(/<[^>]+>/g,'')), [])
+})
