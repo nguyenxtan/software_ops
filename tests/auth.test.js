@@ -60,10 +60,10 @@ test('menu filters admin items', async () => {
   const html = await pending.text()
   assert.doesNotMatch(html, /Quản lý tài liệu|Phân quyền|Hộp thư/)
   assert.match(html, /Góp ý/)
-  assert.equal(html.match(/view=/g).length, 8)
+  assert.equal(html.match(/view=/g).length, 2)
   const admin = menuResponse(await check({}))
   assert.equal(admin.status, 200)
-  assert.equal((await admin.text()).match(/view=/g).length, 9)
+  assert.match(await admin.text(), /Phân quyền/)
 })
 
 test('feedback persists with verified email, visible only in admin inbox', async () => {
@@ -110,7 +110,7 @@ test('owner alone can grant and revoke admin, without granting inbox or role acc
   assert.equal((await call(admin,'admin')).status,403)
   assert.equal(menuResponse(admin,'access').status,403)
   const html = await menuResponse(admin).text()
-  assert.match(html,/Quản lý tài liệu/)
+  assert.doesNotMatch(html,/Quản lý tài liệu/)
   assert.doesNotMatch(html,/Phân quyền|Hộp thư|\/users/)
   const form = await feedback(new Request('https://example.com/feedback'),admin,DB)
   assert.match(await form.text(),/Gửi góp ý/)

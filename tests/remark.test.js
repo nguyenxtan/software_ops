@@ -18,7 +18,10 @@ test('remark requires login and appears before other tools', async()=>{
   assert.equal(menuResponse(null,'remark').status,302)
   for (const role of ['user','admin','owner']) {
     const html=await menuResponse({role},'remark').text()
-    assert.match(html,/Hoá đơn điện tử.*Kiểm tra remark.*Kiểm tra UploadTool/)
+    assert.match(html,/Hoá đơn điện tử.*Kiểm tra remark/)
+    const overview = await menuResponse({role}).text()
+    assert.match(overview,/Kiểm tra remark/)
+    assert.doesNotMatch(overview + html,/UploadTool|Chuyển đổi cú pháp|Tra cứu tri thức|Quản lý tài liệu|Sắp ra mắt/)
     assert.match(html,/id="download"/)
   }
 })

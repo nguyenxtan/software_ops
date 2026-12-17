@@ -68,7 +68,7 @@ export async function users(request, actor, db) {
       </select><button>Lưu</button>
     </form>`).join('')
   const content = `<h1>Quản lý người dùng</h1>
-    <p>Admin có thể truy cập Quản lý tài liệu. Chỉ chủ hệ thống được phân quyền và đọc hộp thư góp ý.</p>
+    <p>Chỉ chủ hệ thống được phân quyền và đọc hộp thư góp ý.</p>
     <section class="directory">
       <strong>Thêm người dùng bằng email</strong>
       <form class="lookup" method="post" action="/users">
