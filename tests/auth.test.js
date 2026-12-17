@@ -8,6 +8,7 @@ import { readFileSync } from 'node:fs'
 import { users } from '../apps/api/users.js'
 const sqliteRoles = new DatabaseSync(':memory:')
 sqliteRoles.exec(readFileSync('migrations/0002-users.sql', 'utf8'))
+sqliteRoles.exec(readFileSync("migrations/0003-pending.sql", "utf8"))
 const DB = { prepare: sql => ({ bind: (...args) => ({
   first: () => sqliteRoles.prepare(sql).get(...args),
   run: () => ({ meta: sqliteRoles.prepare(sql).run(...args) }),
@@ -116,4 +117,29 @@ test('owner alone can grant and revoke admin, without granting inbox or role acc
   assert.equal((await call(owner,'user')).status,303)
   assert.equal((await check(claims)).role,'user')
   assert.equal((await check({})).role,'owner')
+})
+
+test('owner can preassign by verified email only once and edit before first login', async () => {
+  const owner = await check({})
+  const email = 'invite@example.com'
+  const post = (actor,fields) => users(new Request('https://example.com/users',{
+    method:'POST',body:new URLSearchParams({action:'add',role:'admin',email,...fields})
+  }),actor,DB)
+  assert.equal((await post({role:'admin'})).status,403)
+  for (const fields of [{role:'owner'},{email:owner.email},{email:'bad'}])
+    assert.equal((await post(owner,fields)).status,400)
+  assert.match((await post(owner,{email:' Invite@EXAMPLE.com '})).headers.get('location'), /added/)
+  assert.match((await post(owner,{role:'user'})).headers.get('location'), /duplicate/)
+  const claims = {sub:'888',email}
+  await assert.rejects(check({...claims,email_verified:false}))
+  assert.equal((await check({...claims,email:'invite+other@example.com',sub:'889'})).role,'user')
+  assert.equal((await check(claims)).role,'admin')
+  assert.equal((await check({...claims,sub:'890'})).role,'user')
+  assert.match((await post(owner)).headers.get('location'), /duplicate/)
+  const second = 'edit@example.com'
+  await post(owner,{email:second})
+  const {id} = sqliteRoles.prepare('SELECT id FROM pending_users WHERE email=?').get(second)
+  assert.equal((await post(owner,{action:'edit',kind:'pending',id,email:second,role:'user'})).status,303)
+  assert.equal((await check({email:second,sub:'891'})).role,'user')
+  assert.equal(sqliteRoles.prepare('SELECT count(*) AS n FROM pending_users').get().n,0)
 })

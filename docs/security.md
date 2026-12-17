@@ -6,3 +6,5 @@ SNPApp cần truyền danh tính người dùng theo cơ chế ủy quyền đư
 Mọi kết nối tới phần mềm nội bộ vẫn qua VPN. Trước khi được duyệt chỉ dùng dữ liệu giả lập hoặc đã được phép. Phân loại riêng tệp, đoạn trích, chỉ mục, biểu diễn số của văn bản, truy vấn, nhật ký và dữ liệu gửi tới AI. Nếu không được ra ngoài, giữ xử lý và lưu trữ trong nội bộ. Chưa mở kết nối từ Cloudflare vào mạng nội bộ.
 
 Logapp2, Logapp3, ELK thuộc luồng nghiên cứu riêng. Ưu tiên kênh tích hợp chính thức. Xác định quyền đọc, lọc dữ liệu nhạy cảm, thời hạn lưu, cảnh báo mất kết nối và cơ chế thu hồi. Không tự động biến nhật ký thô thành tri thức đã duyệt.
+
+Chủ hệ thống có thể gán trước vai trò theo email. Quyền chờ được chuyển một lần sang tài khoản Google có email đã xác minh tương ứng, không phân biệt hoa thường. Không tự gộp địa chỉ có dấu chấm hoặc hậu tố +. Thêm trùng không thay đổi quyền.

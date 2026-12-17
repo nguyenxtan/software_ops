@@ -80,3 +80,4 @@ footer{margin-top:6px}
 .directory button{padding:11px 20px}
 .directory a{display:inline-block;color:#007968;margin:10px}
 @media(max-width:600px){.person div,.person strong{flex-basis:100%}.person select{flex:1}}
+@media(max-width:650px){.directory input[type=email]{flex-basis:100%}.directory .lookup select{flex:1}}

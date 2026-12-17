@@ -7,7 +7,9 @@ export async function resolveRole(db, sub, email) {
   await db.prepare(`INSERT INTO users(google_sub,email) VALUES(?,?)
     ON CONFLICT(google_sub) DO UPDATE SET email=excluded.email,role='user'
     WHERE users.email <> excluded.email`).bind(sub,email).run()
-  return 'user'
+  // Read after the database trigger has consumed any pending assignment.
+  const account = await db.prepare('SELECT role FROM users WHERE google_sub=? AND email=?').bind(sub,email).first()
+  return account?.role || 'user'
 }
 
 const escape = value => value.replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;')
@@ -21,27 +23,45 @@ export async function users(request, actor, db) {
     const data = new URLSearchParams(await request.text())
     const id = Number(data.get('id'))
     const role = data.get('role')
+    if (data.get('action') === 'add') {
+      const email = (data.get('email') || '').trim().toLowerCase()
+      if (!['admin','user'].includes(role) || email.length > 254 ||
+          !/^[a-z0-9_%+.-]+@[a-z0-9-]+(?:\.[a-z0-9-]+)+$/.test(email) ||
+          email.includes('..') || email.startsWith('.') || email.includes('.@'))
+        return error(400,'Email hoặc vai trò không hợp lệ.')
+      if (email === actor.email.toLowerCase()) return error(400,'Không thể thay đổi chủ hệ thống.')
+      const result = await db.prepare(`INSERT INTO pending_users(email,role)
+        SELECT ?,? WHERE NOT EXISTS(SELECT 1 FROM users WHERE email=? COLLATE NOCASE)
+        ON CONFLICT(email) DO NOTHING`).bind(email,role,email).run()
+      const status = result.meta.changes ? 'added' : 'duplicate'
+      return new Response(null,{status:303,headers:{...headers,Location:'/users?notice='+status+'&q='+encodeURIComponent(email)}})
+    }
     if (!Number.isSafeInteger(id) || id <= 0 || !['admin','user'].includes(role))
       return error(400,'Tài khoản hoặc vai trò không hợp lệ.')
-    const result = await db.prepare('UPDATE users SET role=? WHERE id=? AND email=? AND email<>?')
+    const pending = data.get('kind') === 'pending'
+    const table = pending ? 'pending_users' : 'users'
+    const result = await db.prepare(`UPDATE ${table} SET role=? WHERE id=? AND email=? AND email<>?`)
       .bind(role,id,data.get('email') || '',actor.email).run()
     if (!result.meta.changes) return error(409,'Tài khoản đã thay đổi. Hãy tải lại danh sách.')
-    url.searchParams.set('saved',String(id))
+    url.searchParams.set('saved', (pending ? 'pending' : 'active') + id)
     return new Response(null,{status:303,headers:{...headers,Location:url.pathname+url.search}})
   }
   if (request.method !== 'GET') return error(405,'Phương thức không hợp lệ.')
   const q = (url.searchParams.get('q') || '').trim().slice(0,254)
   const offset = Math.max(0,Math.min(10000000,parseInt(url.searchParams.get('offset'),10)||0))
-  const { results } = await db.prepare(`SELECT id,email,role FROM users
-    WHERE email<>? AND instr(lower(email),lower(?))>0 ORDER BY id DESC LIMIT 26 OFFSET ?`)
+  const { results } = await db.prepare(`SELECT * FROM (
+    SELECT id,email,role,'pending' AS kind FROM pending_users
+    UNION ALL SELECT id,email,role,'active' AS kind FROM users
+  ) WHERE email<>? AND instr(lower(email),lower(?))>0 ORDER BY kind DESC,id DESC LIMIT 26 OFFSET ?`)
     .bind(actor.email,q,offset).all()
   const link = n => '/users?q='+encodeURIComponent(q)+'&amp;offset='+n
-  const rows = results.slice(0,25).map(({id,email,role}) => `
+  const rows = results.slice(0,25).map(({id,email,role,kind}) => `
     <form class="person" method="post" action="${link(offset)}">
+      <input type="hidden" name="kind" value="${kind}">
       <input type="hidden" name="id" value="${id}">
       <input type="hidden" name="email" value="${escape(email)}">
       <div><strong>${escape(email)}</strong>
-      <p>${role === 'admin' ? 'Admin' : 'Người dùng'}${url.searchParams.get('saved') === String(id) ? ' · Đã lưu' : ''}</p></div>
+      <p>${role === 'admin' ? 'Admin' : 'Người dùng'}${kind === 'pending' ? ' · Chờ đăng nhập' : ''}${url.searchParams.get('saved') === kind + id ? ' · Đã lưu' : ''}</p></div>
       <select name="role" aria-label="Vai trò của ${escape(email)}">
         <option value="user">Người dùng</option>
         <option value="admin" ${role === 'admin' ? 'selected' : ''}>Admin</option>
@@ -50,6 +70,16 @@ export async function users(request, actor, db) {
   const content = `<h1>Quản lý người dùng</h1>
     <p>Admin có thể truy cập Quản lý tài liệu. Chỉ chủ hệ thống được phân quyền và đọc hộp thư góp ý.</p>
     <section class="directory">
+      <strong>Thêm người dùng bằng email</strong>
+      <form class="lookup" method="post" action="/users">
+        <input type="hidden" name="action" value="add">
+        <input type="email" required name="email" maxlength="254" placeholder="Email tài khoản Google" aria-label="Email tài khoản Google">
+        <select name="role" aria-label="Vai trò ban đầu"><option value="user">Người dùng</option><option value="admin">Admin</option></select>
+        <button>Thêm người dùng</button>
+      </form>
+      <p>Quyền có hiệu lực khi đăng nhập đúng email. Hệ thống không gửi thư mời.</p>
+      ${url.searchParams.get('notice') === 'added' ? '<p role="status">Đã thêm tài khoản chờ đăng nhập.</p>' : ''}
+      ${url.searchParams.get('notice') === 'duplicate' ? '<p role="status">Email đã có trong danh sách. Vai trò hiện tại được giữ nguyên.</p>' : ''}
       <div class="person"><strong>${escape(actor.email)}</strong><span>Chủ hệ thống · Cố định</span></div>
       <form class="lookup" action="/users"><input type="search" name="q" maxlength="254" placeholder="Tìm theo email" aria-label="Tìm theo email" value="${escape(q)}"><button>Tìm</button>${q ? '<a href="/users">Xóa lọc</a>' : ''}</form>
       ${rows || `<p>${q ? 'Không tìm thấy tài khoản.' : 'Tài khoản khác sẽ xuất hiện sau khi đăng nhập Google.'}</p>`}
