@@ -32,3 +32,22 @@ test('admin route rejects guests and forged sessions, logout clears cookie', asy
   const result = await call('/api/logout', { method: 'POST', headers: { Origin: origin } })
   assert.match(result.headers.get('set-cookie'), /Max-Age=0/)
 })
+
+test('menu redirects guests and forged sessions to login', async () => {
+  const { default: worker } = await import('../apps/api/worker.js')
+  for (const Cookie of ['', '__Host-snpops=forged']) {
+    const response = await worker.fetch(new Request('https://example.com/menu', { headers: { Cookie } }), env)
+    assert.equal(response.headers.get('location'), '/login')
+    assert.equal(await response.text(), '')
+  }
+})
+
+test('only the verified owner receives menu content', async () => {
+  const { menuResponse } = await import('../apps/api/worker.js')
+  const pending = menuResponse(await check({ email: 'other@example.com', role: 'admin' }))
+  assert.equal(pending.status, 302)
+  assert.equal(await pending.text(), '')
+  const admin = menuResponse(await check({}))
+  assert.equal(admin.status, 200)
+  assert.equal((await admin.text()).match(/<summary>/g).length, 5)
+})

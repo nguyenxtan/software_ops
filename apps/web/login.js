@@ -4,7 +4,8 @@ const slot = document.querySelector('#google')
 const fail = () => { status.textContent = 'Không thể đăng nhập. Vui lòng tải lại trang.' }
 
 function display(user) {
-  document.querySelector('h1').textContent = user.role === 'admin' ? 'Quản trị viên' : 'Chờ cấp quyền'
+  if (user.role === 'admin') return location.replace('/menu')
+  document.querySelector('h1').textContent = 'Chờ cấp quyền'
   status.textContent = user.email
   slot.replaceChildren()
   logout.hidden = false

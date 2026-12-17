@@ -1,3 +1,4 @@
+import menu from './menu.js'
 import { createRemoteJWKSet, jwtVerify } from 'jose'
 
 const keys = createRemoteJWKSet(new URL('https://www.googleapis.com/oauth2/v3/certs'))
@@ -21,6 +22,8 @@ export async function identity(token, env, verifier = keys) {
   }
 }
 
+const readToken = request => request.headers.get('Cookie')?.match(/(?:^|;\s*)__Host-snpops=([^;]+)/)?.[1]
+
 export default {
   async fetch(request, env) {
     const { pathname, origin } = new URL(request.url)
@@ -30,12 +33,18 @@ export default {
     const session = (value, age) => ({
       'Set-Cookie': cookie + '=' + value + '; Secure; HttpOnly; SameSite=Lax; Path=/; Max-Age=' + age
     })
+    if (pathname === '/menu') {
+      const headers = { 'Cache-Control': 'private, no-store', Location: '/login' }
+      if (post) return new Response(null, { status: 303, headers: { ...headers, ...session('', 0) } })
+      const user = await identity(readToken(request), env).catch(() => null)
+      return menuResponse(user)
+    }
     if (post && pathname === '/api/logout') return respond({}, 200, session('', 0))
     const login = post && pathname === '/api/login'
     if (!login && !['/api/me', '/api/admin'].includes(pathname)) return respond({}, 404)
     try {
       const token = login ? await request.text() :
-        request.headers.get('Cookie')?.match(/(?:^|;\s*)__Host-snpops=([^;]+)/)?.[1]
+        readToken(request)
       if (!token || token.length > 3900) return respond({}, 401)
       const user = await identity(token, env)
       if (pathname === '/api/admin' && user.role !== 'admin') return respond({}, 403)
@@ -44,4 +53,12 @@ export default {
       return respond({}, 401)
     }
   }
+}
+
+export function menuResponse(user) {
+  const headers = { 'Cache-Control': 'private, no-store' }
+  if (user?.role !== 'admin') {
+    return new Response(null, { status: 302, headers: { ...headers, Location: '/login' } })
+  }
+  return new Response(menu, { headers: { ...headers, 'Content-Type': 'text/html; charset=utf-8' } })
 }
