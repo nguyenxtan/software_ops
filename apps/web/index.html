@@ -1,27 +1,28 @@
 <!doctype html>
 <html lang="vi">
+<head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Snpops.app · Đăng nhập</title>
-<style>
-body{margin:0;min-height:100svh;display:grid;place-items:center;background:radial-gradient(ellipse at 50% 110%,#10434c,transparent 65%),#071420;color:#f5faff;font-family:system-ui,sans-serif;text-align:center}
-main{padding:24px}
-header{display:flex;align-items:center;justify-content:center;gap:10px;font-size:22px;font-weight:650;letter-spacing:-.8px}
-h1{font-size:clamp(36px,10vw,104px);letter-spacing:-.065em;margin:32px 0 14px;line-height:1.1}
-span,svg{color:#53e4c1}
-p{margin:0;color:#bbced9;font-size:clamp(16px,2vw,20px);line-height:1.6}
-
-main{background:#102232;border:1px solid #263f50;border-radius:24px;padding:44px 20px;width:min(360px,80vw)}
-h1{font-size:34px;letter-spacing:-.04em}
-p{font-size:16px;overflow-wrap:anywhere}
-#google{display:flex;justify-content:center;margin-top:24px}
-</style>
+<title>Đăng nhập · Snpops.app</title>
+<link rel="stylesheet" href="/login.css">
+</head>
+<body>
 <main>
-<header><svg width="34" height="34" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="3" stroke-linejoin="round" aria-hidden="true"><path d="M2 10 16 3 30 10 16 17Z M2 16 16 23 30 16 M2 22 16 29 30 22"/></svg>Snpops.app</header>
+<section class="scene" aria-label="Snpops.app">
+<div class="brand"><svg width="36" height="36" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linejoin="round" aria-hidden="true"><path d="M2 10 16 3 30 10 16 17Z M2 16 16 23 30 16 M2 22 16 29 30 22"/></svg>Snpops<span>.app</span></div>
+<div class="headline">Công cụ hỗ trợ<br>vận hành<span>.</span></div>
+</section>
+<section class="login">
+<div class="box">
+<svg class="symbol" width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 4H5a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h5M9 12h12m-5-5 5 5-5 5" transform="translate(24 0) scale(-1 1)"/></svg>
 <h1>Đăng nhập</h1>
-<p aria-live="polite">Đang kiểm tra phiên đăng nhập…</p>
+<p id="status" aria-live="polite">Đang kiểm tra phiên đăng nhập…</p>
 <div id="google"></div>
-
+<button hidden onclick="location.reload()">Thử lại</button>
+<noscript>Vui lòng bật JavaScript để đăng nhập.</noscript>
+<div class="note"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M12 2 3 6v6q1 6 9 10 8-4 9-10V6zM8 12l3 3 5-6"/></svg>Tệp Excel được kiểm tra ngay trên trình duyệt của bạn.</div>
+</div>
+</section>
 </main>
 <script type="module" src="/login.js"></script>
-</html>
+</body></html>

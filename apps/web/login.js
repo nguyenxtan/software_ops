@@ -1,6 +1,6 @@
-const status = document.querySelector('p')
+const status = document.querySelector('#status')
 const slot = document.querySelector('#google')
-const fail = () => { status.textContent = 'Không thể đăng nhập. Vui lòng tải lại trang.' }
+const fail = () => { document.querySelector('button').hidden = false; slot.hidden = true; status.textContent = 'Không thể đăng nhập. Vui lòng tải lại trang.' }
 
 async function login({ credential }) {
   try {
@@ -21,7 +21,7 @@ async function start() {
   script.onerror = fail
   script.onload = () => {
     google.accounts.id.initialize({ client_id: clientId, callback: login })
-    google.accounts.id.renderButton(slot, { size: 'large', shape: 'pill', locale: 'vi' })
+    google.accounts.id.renderButton(slot, { size: 'large', shape: 'rectangular', width: Math.min(368, slot.clientWidth), locale: 'vi' })
   }
   document.head.append(script)
 }
