@@ -8,10 +8,10 @@ code{font-size:12px;background:#e9eef3;color:#314b60;border-radius:4px;padding:2
 .wrap :focus-visible,.drop:focus-within{outline:2px solid #008979;outline-offset:3px}
 #check,#download{background:#007666;color:white;border-color:transparent}
 #check:hover:not(:disabled),#download:hover:not(:disabled){background:#005f53}
-.drop{position:relative;display:flex;align-items:center;gap:14px;flex:1;min-width:0;padding:15px;border:1px dashed #b4c6d2;background:#fafcfd;border-radius:7px;color:#536a7b;overflow-wrap:anywhere}
-.drop:hover,.drop.over{background:#f0fbf8;border-color:#008979}
+.drop{position:relative;display:flex;align-items:center;gap:14px;flex:1;min-width:0;padding:18px;border:1.5px dashed #7fc4b8;background:#eef9f6;border-radius:7px;color:#536a7b;overflow-wrap:anywhere}
+.drop:hover,.drop.over{background:#e1f4ef;border-color:#008979}
 .drop strong{color:#006e61}
-.drop svg{flex:none;color:#007666;background:#e3f4f0;padding:9px;width:38px;height:38px;border-radius:8px}
+.drop svg{flex:none;color:#fff;background:#007666;padding:9px;width:38px;height:38px;border-radius:8px}
 #file{position:absolute;inset:0;opacity:0;width:100%;height:100%;cursor:pointer}
 em,.local{display:block;font-size:12px;color:#607487;font-style:normal;margin-top:3px}
 .local{display:flex;justify-content:start;gap:6px;margin-top:11px}
@@ -120,3 +120,4 @@ blockquote span[data-label]:before{display:block;content:attr(data-label);positi
 .logTable th:first-child,.logTable td:first-child{width:60px;font-weight:600;font-variant-numeric:tabular-nums}
 .logTable .issues{margin:0;padding-left:16px}
 @media(max-width:640px){.logEntry summary{grid-template-columns:14px auto 1fr;row-gap:4px}.logEntry .who,.logEntry .menuName{grid-column:2/-1}.logEntry .chips{grid-column:2}.logEntry .total{grid-column:3}}
+.panel.upload{border-top:3px solid #007666}
