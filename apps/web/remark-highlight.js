@@ -23,10 +23,10 @@ export function highlight(raw,ids){
   const route=text.slice(0,stop).trimEnd()
   const from=/(?<!\w)từ(?!\w)/iu.exec(route)
   const to=/(?<!\w)đến(?!\w)/iu.exec(route)
-  if(from && to && from.index<to.index){
-    if(!bad('FROM') && !bad('ORIGIN'))marks.push([from.index,route.slice(0,to.index).trimEnd().length])
-    if(!bad('TO') && !bad('DESTINATION') && !bad('FORBIDDEN'))marks.push([to.index,route.length])
-  }
+  const order=!(from && to && to.index<from.index)
+  // "từ" is always marked; its origin only when "đến" fixes where it ends.
+  if(from && order)marks.push([from.index,to && !bad('ORIGIN') ? route.slice(0,to.index).trimEnd().length : from.index+from[0].length])
+  if(to && order && !bad('DESTINATION') && !bad('FORBIDDEN'))marks.push([to.index,route.length])
   if(plate && !bad('PLATE') && !bad('EMPTY') && !bad('LENGTH'))marks.push([stop,stop+plate[0].length])
   let html='',cursor=0
   for(const [start,end] of marks){

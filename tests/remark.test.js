@@ -130,8 +130,8 @@ import {highlight} from '../apps/web/remark-highlight.js'
 test('highlight marks only valid syntax and preserves source text',()=>{
   for(const [text,marks] of [
     ['Cước vận chuyển từ Cảng A đến kho B (Biển kiểm soát: 15H1)',['>từ Cảng A</mark>','>đến kho B</mark>','>(Biển kiểm soát: 15H1)</mark>']],
-    ['Vận chuyển từ Cảng A - kho B (Biển kiểm soát: )',[]],
-    ['Vận chuyển lưu kho Cảng A đến B (Biển kiểm soát: X)'.normalize('NFD'),['>(Biển kiểm soát: X)</mark>']],
+    ['Vận chuyển từ Cảng A - kho B (Biển kiểm soát: )',['>từ</mark>']],
+    ['Vận chuyển lưu kho Cảng A đến B (Biển kiểm soát: X)'.normalize('NFD'),['>đến B</mark>','>(Biển kiểm soát: X)</mark>']],
     ['Vận chuyển đến B từ A (Biển kiểm soát: )',[]]
   ]){
     const html=highlight(text,validate(text))
