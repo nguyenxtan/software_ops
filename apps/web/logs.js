@@ -20,7 +20,7 @@ function dayLabel(d){
 function chips(issues){
   const count={}
   for(const [,...ids] of issues)for(const code of new Set(ids.map(id=>reasons[id]?.[0]).filter(Boolean)))count[code]=(count[code]||0)+1
-  return ['DDI','DDEN','BKS'].filter(c=>count[c]).map(c=>`<span class="chip" title="${count[c]} dòng lỗi ${c}">${c} <b>${count[c]}</b></span>`).join('')
+  return ['DDI','DDEN','BKS','TOOL'].filter(c=>count[c]).map(c=>`<span class="chip" title="${count[c]} dòng lỗi ${c}">${c} <b>${count[c]}</b></span>`).join('')
 }
 function logEntry(data){
   const nodes=[]
@@ -34,11 +34,11 @@ function logEntry(data){
   const time=date.toLocaleTimeString('vi-VN',{...tz,hour12:false})
   const menu=esc(String(data.category||'').split(' / ').at(-1))
   const account=owner ? `<span class="who" title="${esc(data.account||'')}">${esc(data.account || 'Không rõ email')}</span>` : ''
-  entry.innerHTML=`<summary><time>${time}</time>${account}<span class="menuName" title="${esc(data.category)}">${menu}</span><span class="chips">${chips(data.issues)}</span><span class="total">${data.issues.length} dòng lỗi</span></summary>`
+  entry.innerHTML=`<summary><time>${time}</time>${account}<span class="menuName" title="${esc(data.category)}">${menu}</span><span class="chips">${chips(data.issues)}</span><span class="total">${data.menu==='remark'?data.issues.length+' dòng lỗi':'Lỗi công cụ'}</span></summary>`
   entry.ontoggle=()=>{
     if(!entry.open || entry.querySelector('table'))return
     entry.insertAdjacentHTML('beforeend','<table class="logTable"><thead><tr><th>Dòng</th><th>Lỗi</th></tr></thead><tbody>'+
-      data.issues.map(([line,...ids])=>`<tr><td>${esc(line)}</td><td>${bullets(ids)}</td></tr>`).join('')+'</tbody></table>')
+      data.issues.map(([line,...ids])=>`<tr><td>${data.menu==='remark'?esc(line):'—'}</td><td>${bullets(ids)}</td></tr>`).join('')+'</tbody></table>')
   }
   nodes.push(entry)
   return nodes

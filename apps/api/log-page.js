@@ -1,4 +1,10 @@
-export const categories = {remark:'Hoá đơn điện tử / Kiểm tra remark'}
+export const categories = {
+  remark:'Hoá đơn điện tử / Kiểm tra remark',
+  'tools-convert':'Công cụ dữ liệu / Convert & Duplicate',
+  'tools-compare':'Công cụ dữ liệu / So sánh dữ liệu',
+  'tools-split':'Công cụ dữ liệu / Chia data Excel',
+  'tools-xml':'Công cụ dữ liệu / JSON → XML'
+}
 
 export function logPage(owner){
   return `<link rel="stylesheet" href="/remark.css">

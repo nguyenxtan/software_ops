@@ -43,14 +43,17 @@ export async function errorLog(request, db, actor) {
   }
   if(request.method!=='POST')return reply({},405)
   if(Number(request.headers.get('content-length'))>95000)return reply({},413)
+  const menu=new URL(request.url).searchParams.get('menu')||'remark'
+  if(!Object.hasOwn(categories,menu))return reply({},400)
+  const tool=menu!=='remark'
   const rows=await request.json().catch(()=>null)
   if(!Array.isArray(rows)||!rows.length||rows.length>1000)return reply({},400)
   for(const row of rows){
     if(!Array.isArray(row)||row.length<2||row.length>11)return reply({},400)
     const [line,...ids]=row
-    if(!Number.isInteger(line)||line<2||line>1048576||
-       !ids.every(id=>typeof id==='string' && Object.hasOwn(reasons,id)))return reply({},400)
+    if(!Number.isInteger(line)||line<(tool?1:2)||line>1048576||
+       !ids.every(id=>typeof id==='string' && Object.hasOwn(reasons,id) && (reasons[id][0]==='TOOL')===tool))return reply({},400)
   }
-  await db.prepare('INSERT INTO remark_errors(subject,issues,menu) VALUES(?,?,?)').bind(subject,JSON.stringify(rows),'remark').run()
+  await db.prepare('INSERT INTO remark_errors(subject,issues,menu) VALUES(?,?,?)').bind(subject,JSON.stringify(rows),menu).run()
   return reply({saved:rows.length},201)
 }

@@ -145,3 +145,21 @@ test('highlight marks only valid syntax and preserves source text',()=>{
   }
   assert.doesNotMatch(highlight('Vận chuyển từ <img> đến B',[]),/<img>/)
 })
+
+test('data tools render in menu and log only tool failures',async()=>{
+  const {default:menu}=await import('../apps/api/menu.js')
+  for(const v of ['convert','compare','split','xml']){
+    const html=menu('user','',v)
+    assert.match(html,new RegExp('data-tool="'+v+'"'))
+    assert.match(html,/CÔNG CỤ DỮ LIỆU/)
+  }
+  const db=new DatabaseSync(':memory:')
+  for(const f of ['0004-remark-errors.sql','0005-log-date.sql','0006-log-menu.sql'])db.exec(readFileSync('migrations/'+f,'utf8'))
+  const store={prepare:sql=>({bind:(...a)=>({run:()=>db.prepare(sql).run(...a)})})}
+  const post=(menu,body)=>errorLog(new Request('https://x/api/remark-errors?menu='+menu,{method:'POST',body:JSON.stringify(body)}),store,{role:'user',subject:'s',email:'s@x'})
+  assert.equal((await post('tools-xml',[[1,'JSON_INVALID']])).status,201)
+  assert.equal((await post('tools-xml',[[1,'TO']])).status,400)
+  assert.equal((await post('remark',[[5,'JSON_INVALID']])).status,400)
+  assert.equal((await post('bogus',[[1,'JSON_INVALID']])).status,400)
+  assert.equal(db.prepare("SELECT menu FROM remark_errors").get().menu,'tools-xml')
+})

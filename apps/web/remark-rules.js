@@ -9,10 +9,18 @@ export const reasons = {
   PLATE:['BKS','Thiếu hoặc sai định dạng (Biển kiểm soát: ...)'],
   EMPTY:['BKS','Biển kiểm soát đang để trống'],
   LENGTH:['BKS','Biển kiểm soát vượt quá 50 ký tự'],
-  TRAILING:['BKS','Biển kiểm soát phải nằm cuối remark']
+  TRAILING:['BKS','Biển kiểm soát phải nằm cuối remark'],
+  // Data tool failures (Công cụ dữ liệu).
+  FILE_READ:['TOOL','Không đọc được file'],
+  FILE_EMPTY:['TOOL','File rỗng hoặc cột không có dữ liệu'],
+  COPY_FAIL:['TOOL','Không copy được vào clipboard'],
+  EXPORT_FORMAT:['TOOL','Bôi màu chỉ hỗ trợ file .xlsx/.xlsm'],
+  EXPORT_FAIL:['TOOL','Lỗi khi xuất file Excel bôi màu'],
+  JSON_INVALID:['TOOL','JSON không hợp lệ'],
+  XML_TYPE:['TOOL','Không nhận ra loại message (cần EventDate hoặc DriverId / PowerUnitId)']
 }
 export function groups(ids){
-  return ['DDI','DDEN','BKS'].flatMap(code=>{
+  return ['DDI','DDEN','BKS','TOOL'].flatMap(code=>{
     const messages=ids.filter(id=>reasons[id][0]===code).map(id=>reasons[id][1])
     return messages.length ? [[code,messages.join('; ')]] : []
   })
