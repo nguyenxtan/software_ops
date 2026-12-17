@@ -45,8 +45,8 @@ export default {
     const session = (value, age) => ({
       'Set-Cookie': cookie + '=' + value + '; Secure; HttpOnly; SameSite=Lax; Path=/; Max-Age=' + age
     })
-    if(post && ['/api/email/send','/api/email/verify'].includes(pathname)){
-      try { return await emailAuth(request,env,session,pathname.endsWith('/verify')) }
+    if(post && ['/api/email/send','/api/email/verify','/api/email/login'].includes(pathname)){
+      try { return await emailAuth(request,env,session,pathname.split('/').pop()) }
       catch { return respond({},503) }
     }
     if(post && ['/menu','/api/logout'].includes(pathname))await revoke(readToken(request),env.DB)

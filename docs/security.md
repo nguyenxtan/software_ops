@@ -14,3 +14,5 @@ Chỉ Owner được xem nhật ký lỗi remark của mọi tài khoản. Đố
 ## Đăng nhập email
 
 Trang /register cho phép tạo tài khoản sau khi xác minh email. Mã gồm 8 chữ số, dùng một lần trong 10 phút, tối đa 5 lần thử. Mỗi lần gửi cách nhau ít nhất 60 giây. Người dùng nhập mã trong chính trang đã yêu cầu. Phiên email có hiệu lực một giờ và bị thu hồi khi đăng xuất. Không ghi mã hay cookie vào nhật ký. Owner tiếp tục dùng Google. Gmail và Google Workspace đã xác minh có thể liên kết với tài khoản email cùng địa chỉ, giữ quyền và lịch sử lỗi.
+
+Đăng nhập thông thường dùng email và mật khẩu hoặc Google. OTP chỉ dùng để đăng ký và đặt lại mật khẩu tại /forgot-password. Mã của hai luồng không dùng thay nhau. Tài khoản email cũ dùng Quên mật khẩu để đặt lần đầu. Mật khẩu dài 12–128 ký tự, lưu dưới dạng băm scrypt với salt riêng. Đặt lại mật khẩu thu hồi các phiên email cũ. Khi đổi địa chỉ email, xóa mật khẩu cũ. Không ghi mật khẩu vào log.

@@ -1,27 +1,48 @@
 const status = document.querySelector('#status')
 const slot = document.querySelector('#google')
 const byId=id=>document.getElementById(id)
-const register=location.pathname.replace(/\/$/,'')==='/register'
+const path=location.pathname.replace(/\/$/,'')
+const register=path==='/register'
+const reset=path==='/forgot-password'
+const purpose=register?'register':reset?'reset':'login'
+const loginMode=purpose==='login'
 const fail=()=>{status.textContent='Không thể đăng nhập Google. Hãy thử lại hoặc dùng email.'}
-if(register){
-  document.title='Đăng ký · Snpops.app'
-  byId('title').textContent='Tạo tài khoản'
-  byId('switch').innerHTML='Đã có tài khoản? <a href="/">Đăng nhập</a>'
-  byId('submit').textContent='Nhận mã đăng ký'
-}
 const email=byId('email'),code=byId('code'),notice=byId('notice')
+const password=byId('password'),confirmField=byId('confirm')
+const submitButton=byId('submit')
 let challenge='', timer
+const title=register?'Tạo tài khoản':reset?'Quên mật khẩu':'Đăng nhập'
+byId('title').textContent=title
+document.title=title+' · Snpops.app'
+byId('forgot').hidden=!loginMode
+if(!loginMode){
+  byId('switch').innerHTML='<a href="/">Quay lại đăng nhập</a>'
+  password.autocomplete='new-password'
+  password.minLength=12
+  password.placeholder='Tối thiểu 12 ký tự'
+  byId('repeat').hidden=false
+}
+if(reset){
+  slot.hidden=true
+  document.querySelector('.divider').hidden=true
+  status.textContent='Nhập email đã đăng ký để nhận mã đặt lại mật khẩu.'
+  document.querySelector('label[for=password]').textContent='Mật khẩu mới'
+}
+if(loginMode && location.search==='?reset=done')notice.textContent='Đã đặt lại mật khẩu. Hãy đăng nhập bằng mật khẩu mới.'
 function step(next){
   challenge=next
   email.readOnly=code.required=!!next
-  byId('actions').hidden=byId('verify').hidden=!next
-  byId('submit').textContent=next?'Xác minh và tiếp tục':register?'Nhận mã đăng ký':'Nhận mã đăng nhập'
+  byId('actions').hidden=byId('verify').hidden=code.disabled=!next
+  byId('passwordFields').hidden=password.disabled=reset&&!next
+  confirmField.disabled=loginMode||password.disabled
+  confirmField.required=!confirmField.disabled
+  submitButton.textContent=loginMode?'Đăng nhập':next?(reset?'Đặt lại mật khẩu':'Xác minh và đăng ký'):'Gửi mã xác minh'
   code.value=''
-  code.disabled=!next
-  if(next)code.focus()
-  else email.focus()
+  if(next)(reset?password:code).focus()
 }
-byId('change').onclick=()=>{notice.textContent='';step('')}
+step('')
+submitButton.disabled=false
+byId('change').onclick=()=>{notice.textContent='';step('');email.focus()}
 function countdown(){
   clearInterval(timer)
   let seconds=60
@@ -35,37 +56,44 @@ function countdown(){
   },1000)
 }
 let busy=false
-async function submit(verify){
+async function submit(action){
   if(busy)return
+  const send=action==='send'
+  if(!loginMode && !password.disabled && password.value!==confirmField.value){
+    notice.textContent='Mật khẩu xác nhận không khớp.'
+    confirmField.focus()
+    return
+  }
   busy=true
-  const address=email.value.trim()
-  byId('submit').disabled=byId('change').disabled=email.disabled=true
-  notice.textContent=verify?'Đang xác minh…':'Đang gửi mã…'
+  const body={email:email.value.trim(),purpose}
+  if(!send)body.password=password.value
+  if(action==='verify')Object.assign(body,{challenge,code:code.value})
+  submitButton.disabled=byId('change').disabled=email.disabled=true
+  notice.textContent=send?'Đang gửi mã…':loginMode?'Đang đăng nhập…':'Đang xác minh…'
   try{
-    const result=await fetch(verify?'/api/email/verify':'/api/email/send',{
-      method:'POST',headers:{'Content-Type':'application/json'},
-      body:JSON.stringify({email:address,register,challenge,code:verify?code.value:''})
+    const result=await fetch('/api/email/'+action,{
+      method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)
     })
     if(result.ok){
-      if(verify)return location.replace('/menu?view=remark')
+      if(!send)return location.replace(reset?'/?reset=done':'/menu?view=remark')
       step((await result.json()).challenge)
-      notice.textContent='Đã gửi mã 8 chữ số. Mã có hiệu lực 10 phút. Hãy kiểm tra cả thư rác.'
+      notice.textContent='Mã 8 chữ số có hiệu lực 10 phút. Hãy kiểm tra cả thư rác.'
       countdown()
     }else{
       notice.textContent=({
-        400:'Kiểm tra lại email hoặc mã xác minh.',
-        401:'Mã không đúng hoặc đã hết hạn. Vui lòng thử lại.',
-        403:'Vui lòng dùng nút Google cho tài khoản này.',
-        404:'Email chưa đăng ký. Hãy chọn Đăng ký bên dưới.',
-        409:'Vui lòng đăng nhập bằng Google.',
-        429:'Bạn đã yêu cầu mã quá nhanh. Hãy chờ ít nhất 60 giây trước khi thử lại.'
-      })[result.status] || 'Dịch vụ email chưa sẵn sàng. Vui lòng thử lại hoặc dùng Google.'
+        400:'Kiểm tra lại email, mật khẩu hoặc mã xác minh.',
+        401:loginMode?'Email hoặc mật khẩu không đúng. Nếu chưa có mật khẩu, chọn Quên mật khẩu.':'Mã không đúng hoặc đã hết hạn.',
+        403:'Tài khoản này dùng Google. Hãy đăng nhập bằng Google.',
+        404:'Không tìm thấy tài khoản duy nhất cho email này. Hãy kiểm tra lại email.',
+        409:'Email đã đăng ký. Hãy đăng nhập hoặc chọn Quên mật khẩu.',
+        429:'Quá nhiều lần thử. Vui lòng thử lại sau.'
+      })[result.status] || 'Không thể xử lý yêu cầu. Vui lòng thử lại sau.'
     }
   }catch{notice.textContent='Không thể kết nối. Vui lòng thử lại.'}
-  finally{busy=false;byId('submit').disabled=byId('change').disabled=email.disabled=false}
+  finally{busy=false;submitButton.disabled=byId('change').disabled=email.disabled=false}
 }
-byId('emailForm').onsubmit=e=>{e.preventDefault();submit(!!challenge)}
-byId('resend').onclick=()=>submit(false)
+byId('emailForm').onsubmit=e=>{e.preventDefault();submit(loginMode?'login':challenge?'verify':'send')}
+byId('resend').onclick=()=>submit('send')
 
 async function login({ credential }) {
   try {
@@ -96,4 +124,4 @@ async function start() {
   }
   document.head.append(script)
 }
-start().catch(fail)
+if(!reset)start().catch(fail)
