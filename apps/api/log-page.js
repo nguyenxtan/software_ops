@@ -14,7 +14,7 @@ export function logPage(owner){
       <label>Đến ngày<input type="date" name="to"></label>
       <button type="submit">Lọc</button><button type="reset">Xóa lọc</button>
     </form>
-    <div id="entries" aria-live="polite"></div><button id="older" hidden>Xem cũ hơn</button>
+    <div id="entries" aria-live="polite"></div><div id="pages" class="pager" hidden></div>
   </section></div>
   <script type="module" src="/logs.js"></script>`
 }

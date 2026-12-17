@@ -1,8 +1,9 @@
 import {esc,bullets} from './issue-list.js'
 import {reasons} from './remark-rules.js'
+import {pager,pageSize} from './pager.js'
 const $=id=>document.getElementById(id)
 const endpoint='/api/remark-errors'
-let cursor=0
+let page=0,size=pageSize()
 let filters=new URLSearchParams()
 let active
 const filterForm=$('logFilters')
@@ -47,41 +48,38 @@ async function loadLog(reset=false){
   active?.abort()
   active=new AbortController()
   const {signal}=active
-  $('older').hidden=true
   if(reset){
-    cursor=0
-    lastDay=''
-    $('entries').replaceChildren()
+    page=0
     filters=new URLSearchParams(new FormData(filterForm))
     filters.set('scope',owner?'all':'mine')
   }
+  lastDay=''
+  $('pages').hidden=true
   const message=document.createElement('p')
-  $('entries').append(message)
+  $('entries').replaceChildren(message)
   const from=filters.get('from'),to=filters.get('to')
   if(from && to && from>to){
     message.textContent='Ngày bắt đầu phải trước hoặc trùng ngày kết thúc.'
     return
   }
   message.textContent='Đang tải…'
-  filters.set('before',cursor)
+  filters.set('limit',size)
+  filters.set('offset',page*size)
   try{
     const response=await fetch(endpoint+'?'+filters,{signal})
     if(!response.ok)throw Error()
     const data=await response.json()
     if(signal.aborted)return
-    const entries=data.entries
-    if(!entries.length){
-      message.textContent=cursor?'Đã hết nhật ký.':'Không có nhật ký phù hợp.'
+    if(!data.entries.length){
+      message.textContent='Không có nhật ký phù hợp.'
       return
     }
-    message.replaceWith(...entries.flatMap(logEntry))
-    cursor=entries.at(-1).id
-    $('older').hidden=!data.more
+    message.replaceWith(...data.entries.flatMap(logEntry))
+    pager($('pages'),{total:data.total,page,size,onChange:(p,n)=>{page=p;size=n;loadLog();$('log').scrollIntoView()}})
   }catch{
     if(!signal.aborted)message.textContent='Không tải được nhật ký. Vui lòng thử lại.'
   }
 }
-$('older').onclick=()=>loadLog()
 filterForm.onsubmit=e=>{e.preventDefault();loadLog(true)}
 filterForm.onreset=()=>setTimeout(()=>loadLog(true),0)
 loadLog(true)

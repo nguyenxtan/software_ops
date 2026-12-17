@@ -48,20 +48,21 @@ export async function users(request, actor, db) {
   }
   if (request.method !== 'GET') return error(405,'Phương thức không hợp lệ.')
   const q = (url.searchParams.get('q') || '').trim().slice(0,254)
+  const size = [20,50,100].includes(Number(url.searchParams.get('limit'))) ? Number(url.searchParams.get('limit')) : 20
   const offset = Math.max(0,Math.min(10000000,parseInt(url.searchParams.get('offset'),10)||0))
   const { results } = await db.prepare(`SELECT * FROM (
     SELECT id,email,role,'pending' AS kind FROM pending_users
     UNION ALL SELECT id,email,role,'active' AS kind FROM users
-  ) WHERE email<>? AND instr(lower(email),lower(?))>0 ORDER BY kind DESC,id DESC LIMIT 26 OFFSET ?`)
-    .bind(actor.email,q,offset).all()
+  ) WHERE email<>? AND instr(lower(email),lower(?))>0 ORDER BY kind DESC,id DESC LIMIT ? OFFSET ?`)
+    .bind(actor.email,q,size+1,offset).all()
   const stats = await db.prepare(`SELECT
       (SELECT count(*) FROM users WHERE email<>? AND role='admin') AS admins,
       (SELECT count(*) FROM users WHERE email<>? AND role<>'admin') AS members,
       (SELECT count(*) FROM pending_users) AS pending`).bind(actor.email,actor.email).first()
-  const link = n => '/users?q='+encodeURIComponent(q)+'&amp;offset='+n
+  const link = (n,l=size) => '/users?q='+encodeURIComponent(q)+'&amp;limit='+l+'&amp;offset='+n
   const initial = email => escape(email.slice(0,1).toUpperCase())
   const saved = url.searchParams.get('saved')
-  const rows = results.slice(0,25).map(({id,email,role,kind}) => `
+  const rows = results.slice(0,size).map(({id,email,role,kind}) => `
     <form class="person" method="post" action="${link(offset)}">
       <input type="hidden" name="kind" value="${kind}">
       <input type="hidden" name="id" value="${id}">
@@ -94,8 +95,8 @@ export async function users(request, actor, db) {
       <form class="lookup" action="/users"><input type="search" name="q" maxlength="254" placeholder="Tìm theo email" aria-label="Tìm theo email" value="${escape(q)}"><button>Tìm</button>${q ? '<a href="/users">Xóa lọc</a>' : ''}</form></div>
       <div class="person owner"><i class="avatar">${initial(actor.email)}</i><div><strong>${escape(actor.email)}</strong><p><em class="role owner">Chủ hệ thống</em><em class="state">Cố định</em></p></div></div>
       ${rows || `<p class="empty">${q ? 'Không tìm thấy tài khoản.' : 'Chưa có tài khoản khác. Thêm email ở trên để cấp quyền trước.'}</p>`}
-      <nav class="pager">${offset ? `<a href="${link(Math.max(0,offset-25))}">← Trang trước</a>` : ''}
-      ${results.length > 25 ? `<a href="${link(offset+25)}">Trang sau →</a>` : ''}</nav>
+      ${offset || results.length > size ? `<nav class="pager"><span class="pageSize">Hiển thị ${[20,50,100].map(n=>n===size?`<b>${n}</b>`:`<a href="${link(0,n)}">${n}</a>`).join(' · ')} dòng</span>
+      <span class="nav">${offset ? `<a href="${link(Math.max(0,offset-size))}">← Trước</a>` : '<span class="off">← Trước</span>'}<span>Trang ${Math.floor(offset/size)+1}</span>${results.length > size ? `<a href="${link(offset+size)}">Sau →</a>` : '<span class="off">Sau →</span>'}</span></nav>` : ''}
     </section>`
   return new Response(menu(actor.role,content,'access'),{headers})
 }

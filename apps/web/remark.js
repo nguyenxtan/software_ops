@@ -1,3 +1,4 @@
+import {pager,pageSize} from './pager.js'
 import {highlight} from './remark-highlight.js'
 import {esc,bullets} from './issue-list.js'
 import { norm, validate, groups } from './remark-rules.js'
@@ -96,18 +97,14 @@ $('check').addEventListener('click',()=>{
  reader.readAsArrayBuffer(f);
 });
 
-const limit=100
-let page=0
+let page=0,limit=pageSize()
 function renderRows(view,index=0){
  currentView=view
  page=index
  const all=view==='valid'?validRows:errorRows
  const start=page*limit
  const rows=all.slice(start,start+limit)
- $('pages').hidden=all.length<=limit
- $('range').textContent=`${start+1}–${start+rows.length} / ${all.length}`
- $('prev').disabled=page===0
- $('next').disabled=start+limit>=all.length
+ pager($('pages'),{total:all.length,page,size:limit,onChange:(p,n)=>{limit=n;renderRows(currentView,p)}})
  $('validCard').setAttribute('aria-pressed',String(view==='valid'))
  $('errorCard').setAttribute('aria-pressed',String(view==='errors'))
  document.querySelector('.tablebox').scrollTop=0
@@ -128,8 +125,6 @@ function renderRows(view,index=0){
 }
 $('validCard').onclick=()=>renderRows('valid')
 $('errorCard').onclick=()=>renderRows('errors')
-$('prev').onclick=()=>renderRows(currentView,page-1)
-$('next').onclick=()=>renderRows(currentView,page+1)
 
 $('download').addEventListener('click',()=>{
  const data=[['DÒNG EXCEL','INVOICE_GID','REMARK_GID','REMARK_TEXT','NỘI DUNG LỖI'],...errorRows.map(x=>[x.excelRow,x.invoice,x.remark,x.text,groups(x.errors).map(pair=>pair.join(' · ')).join('\n')])];

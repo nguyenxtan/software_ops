@@ -35,7 +35,7 @@ export default `<link rel="stylesheet" href="/remark.css">
 <div class="tablebox" tabindex="0" role="region" aria-label="Kết quả theo dòng Excel">
 <table><thead><tr><th>Dòng</th><th>Hóa đơn / Remark ID</th><th>REMARK_TEXT</th><th>Kết quả</th></tr></thead><tbody id="body"></tbody></table>
 </div>
-<div id="pages" hidden><button id="prev">← Trước</button><span id="range" aria-live="polite"></span><button id="next">Sau →</button></div>
+<div id="pages" class="pager" hidden aria-live="polite"></div>
 </div>
 <div class="panel guide">
 <div class="bar"><h2>Ví dụ đúng cú pháp</h2><button id="copy">${icon('M8 8h12v13H8zM4 16V3h12v2')}<span aria-live="polite">Sao chép</span></button></div>
