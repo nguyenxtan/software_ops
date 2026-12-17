@@ -35,8 +35,16 @@ export async function identity(token, env, verifier = keys) {
 
 const readToken = request => request.headers.get('Cookie')?.match(/(?:^|;\s*)__Host-snpops=([^;]+)/)?.[1]
 
-const currentUser = (token,env) => token?.startsWith('mail:') ? emailIdentity(token,env)
-  : token?.startsWith('sess:') ? googleSession(token,env) : identity(token,env)
+async function currentUser(token,env){
+  const user = await (token?.startsWith('mail:') ? emailIdentity(token,env)
+    : token?.startsWith('sess:') ? googleSession(token,env) : identity(token,env))
+  // Presence for the user list ("Đang online" / "Rời đi …"); at most one write per minute.
+  try {
+    await env.DB.prepare(`INSERT INTO presence(email,last_seen) VALUES(?,unixepoch())
+      ON CONFLICT(email) DO UPDATE SET last_seen=excluded.last_seen WHERE last_seen<unixepoch()-60`).bind(user.email).run()
+  } catch {}
+  return user
+}
 
 export default {
   async fetch(request, env) {

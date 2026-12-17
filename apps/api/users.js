@@ -55,8 +55,7 @@ export async function users(request, actor, db) {
     UNION ALL SELECT u.id,u.email,u.role,'active',u.last_login,u.last_method,u.logins,
       (SELECT count(*) FROM sessions WHERE subject=u.google_sub AND expires>unixepoch())
         +(SELECT count(*) FROM email_sessions WHERE uid=u.id AND expires>unixepoch()),
-      max(coalesce((SELECT max(last_seen) FROM sessions WHERE subject=u.google_sub),0),
-          coalesce((SELECT max(last_seen) FROM email_sessions WHERE uid=u.id),0))
+      (SELECT last_seen FROM presence WHERE email=u.email)
     FROM users u
   ) WHERE email<>? AND instr(lower(email),lower(?))>0 ORDER BY kind DESC,id DESC LIMIT ? OFFSET ?`)
     .bind(actor.email,q,size+1,offset).all()
@@ -67,7 +66,7 @@ export async function users(request, actor, db) {
   const link = (n,l=size) => '/users?q='+encodeURIComponent(q)+'&amp;limit='+l+'&amp;offset='+n
   const initial = email => escape(email.slice(0,1).toUpperCase())
   const saved = url.searchParams.get('saved')
-  const ownerInfo = await db.prepare(`SELECT max(last_seen) AS seen FROM sessions WHERE email=? AND expires>unixepoch()`).bind(actor.email).first()
+  const ownerInfo = await db.prepare(`SELECT last_seen AS seen FROM presence WHERE email=?`).bind(actor.email).first()
   // Presence chip: online if active in the last 10 minutes, otherwise how long ago they left.
   const presence = seen => {
     if (!seen) return ''

@@ -67,6 +67,8 @@ async function pollInbox() {
 }
 pollInbox(); setInterval(() => { if (!document.hidden) pollInbox() }, 60000)
 addEventListener('visibilitychange', () => { if (!document.hidden) pollInbox() })` : ''}
+// Heartbeat while the tab is visible so presence stays accurate.
+setInterval(() => { if (!document.hidden) fetch('/api/me', { cache: 'no-store' }).catch(() => {}) }, 120000)
 onpageshow = e => { if(e.persisted) location.reload() }
 </script></html>`
 }
