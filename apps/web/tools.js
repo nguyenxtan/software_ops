@@ -23,7 +23,7 @@ async function copyText(text){
     if(!ok)throw Error()
   }
 }
-function updateMeta(){
+let updateMeta=function(){
   const v=out.value
   $('outMeta').textContent=v?v.split('\n').length.toLocaleString('vi-VN')+' dòng · '+v.length.toLocaleString('vi-VN')+' ký tự':''
 }
@@ -228,7 +228,7 @@ if(tool==='xml'){
   const kind=t=>t.includes('EventDate')?'Shipment Status':(t.includes('DriverId')||t.includes('PowerUnitId'))?'Fleet Assign':''
   const check=()=>{
     const t=input.value.trim(),d=$('detect'),err=$('jsonErr')
-    $('jsonMeta').textContent=t?t.split('\n').length+' dòng':''
+    $('jsonMeta').textContent=t?t.split('\n').length+' dòng':'';redraw()
     err.hidden=true
     if(!t){d.dataset.state='empty';d.textContent='Chưa có JSON';return}
     try{JSON.parse(t)}catch(e){d.dataset.state='bad';d.textContent='JSON chưa hợp lệ';err.textContent=e.message;err.hidden=false;return}
@@ -237,7 +237,7 @@ if(tool==='xml'){
     d.textContent=k?'Nhận dạng: '+k:'Không nhận ra loại message'
   }
   input.oninput=check
-  input.onkeydown=e=>{if(e.key==='Enter'&&(e.ctrlKey||e.metaKey)){e.preventDefault();convertJsonToXml()}}
+  input.onkeydown=e=>{if(e.key==='Enter'&&(e.ctrlKey||e.metaKey)){e.preventDefault();run.xml()}}
   $('formatJson').onclick=()=>{
     try{input.value=JSON.stringify(JSON.parse(input.value),null,2);check();toast('Đã beautify JSON')}
     catch{fail('JSON không hợp lệ','JSON_INVALID')}
@@ -250,7 +250,7 @@ if(tool==='xml'){
     setTimeout(()=>URL.revokeObjectURL(a.href),1000)
   }
   // Re-indent XML with 2 spaces; text-only elements stay on one line.
-  $('beautifyXml').onclick=()=>{
+  const beautifyXml=quiet=>{
     const xml=out.value.trim()
     if(!xml)return toast('Chưa có XML','warn')
     const doc=new DOMParser().parseFromString(xml,'application/xml')
@@ -264,8 +264,21 @@ if(tool==='xml'){
       if(kids.every(c=>c.nodeType===3))return `${pad}<${n.nodeName}${attrs(n)}>${esc(n.textContent.trim())}</${n.nodeName}>`
       return `${pad}<${n.nodeName}${attrs(n)}>\n`+kids.map(c=>c.nodeType===1?walk(c,d+1):c.nodeType===8?`${pad}  <!--${c.nodeValue}-->`:pad+'  '+esc(c.nodeValue.trim())).join('\n')+`\n${pad}</${n.nodeName}>`
     }
-    out.value=walk(doc.documentElement,0);updateMeta();toast('Đã beautify XML')
+    out.value=walk(doc.documentElement,0);updateMeta();if(!quiet)toast('Đã beautify XML')
   }
+  $('beautifyXml').onclick=()=>beautifyXml()
+  // Converted XML is always shown beautified.
+  const convert=run.xml
+  run.xml=()=>{const before=out.value;convert();if(out.value && out.value!==before){beautifyXml(true);copyText(out.value).catch(()=>{})}}
+  // Line-number gutters that follow the textarea scroll.
+  for(const ed of document.querySelectorAll('.editor')){
+    const ta=ed.querySelector('textarea'),g=ed.querySelector('.gutter')
+    const draw=()=>{const n=Math.max(1,ta.value.split('\n').length);g.textContent=Array.from({length:n},(_,i)=>i+1).join('\n');g.scrollTop=ta.scrollTop}
+    ta.addEventListener('input',draw);ta.addEventListener('scroll',()=>g.scrollTop=ta.scrollTop)
+    ta.addEventListener('change',draw);ed.draw=draw;draw()
+  }
+  const redraw=()=>document.querySelectorAll('.editor').forEach(e=>e.draw())
+  const meta=updateMeta;updateMeta=()=>{meta();redraw()}
   const clear=run.clear
   run.clear=()=>{clear();check()}
   check()

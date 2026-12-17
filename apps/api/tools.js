@@ -64,30 +64,32 @@ const pages = {
     <div id="batchList" class="batches"></div>
   </div>
 </section>`,
-  xml:`<section class="panel xmlTool">
+  xml:`<section class="xmlTool">
   <div class="xmlBar">
     <span class="detect" id="detect" data-state="empty">Chưa có JSON</span>
     <span class="sp"></span>
-        <button type="button" class="danger" data-run="clear">Xoá</button>
+    <span class="kbdHint"><kbd>Ctrl</kbd>/<kbd>⌘</kbd> + <kbd>Enter</kbd> để convert</span>
+    <button type="button" class="ghost danger" data-run="clear">Xoá tất cả</button>
   </div>
   <div class="xmlGrid">
     <div class="pane">
-      <div class="paneHead"><b>JSON input</b><small id="jsonMeta"></small><span class="sp"></span><button type="button" id="formatJson">Beautify JSON</button></div>
-      <textarea id="jsonInput" placeholder='{"data": { ... }}' spellcheck="false"></textarea>
+      <div class="paneHead"><span class="tag json">JSON</span><b>Input</b><small id="jsonMeta"></small><span class="sp"></span>
+        <button type="button" class="ghost" id="formatJson">Beautify JSON</button></div>
+      <div class="editor"><pre class="gutter" aria-hidden="true"></pre><textarea id="jsonInput" placeholder='{"data": { ... }}' spellcheck="false"></textarea></div>
       <p class="paneErr" id="jsonErr" hidden></p>
     </div>
-    <div class="convert"><button type="button" class="primary" data-run="xml" title="Ctrl/⌘ + Enter">Convert →</button></div>
+    <div class="convert"><button type="button" class="go" data-run="xml" title="Convert (Ctrl/⌘ + Enter)" aria-label="Convert sang XML">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14m-6-6 6 6-6 6"/></svg></button><small>Convert</small></div>
     <div class="pane">
-      <div class="paneHead"><b>SOAP XML</b><small id="outMeta"></small><span class="sp"></span>
-        <button type="button" id="beautifyXml">Beautify XML</button><button type="button" id="copyOut">Copy</button><button type="button" id="downloadXml">Tải .xml</button><button type="button" id="clearOut" hidden>Xoá</button></div>
-      <textarea id="output" placeholder="XML hiện ở đây…" spellcheck="false" ></textarea>
+      <div class="paneHead"><span class="tag xml">XML</span><b>SOAP</b><small id="outMeta"></small><span class="sp"></span>
+        <button type="button" class="ghost" id="beautifyXml">Beautify XML</button><button type="button" class="ghost" id="copyOut">Copy</button><button type="button" class="ghost" id="downloadXml">Tải .xml</button><button type="button" id="clearOut" hidden>Xoá</button></div>
+      <div class="editor result"><pre class="gutter" aria-hidden="true"></pre><textarea id="output" placeholder="XML hiện ở đây…" spellcheck="false"></textarea></div>
     </div>
   </div>
-  <ul class="xmlHelp">
-    <li><b>Shipment Status</b>: JSON có <code>EventDate</code> → namespace <code>OTM/ShipmentStatus</code>, tự thêm <code>Description = rework</code>.</li>
-    <li><b>Fleet Assign</b>: JSON có <code>DriverId</code> hoặc <code>PowerUnitId</code> → namespace <code>OTM/Shipment</code>.</li>
-    <li>Nội dung lấy từ khoá <code>data</code>. Phím tắt: <kbd>Ctrl</kbd>/<kbd>⌘</kbd> + <kbd>Enter</kbd>.</li>
-  </ul>
+  <div class="xmlHelp">
+    <div><span class="tag ok">Shipment Status</span>JSON có <code>EventDate</code> → <code>OTM/ShipmentStatus</code>, tự thêm <code>Description = rework</code></div>
+    <div><span class="tag ok">Fleet Assign</span>JSON có <code>DriverId</code> / <code>PowerUnitId</code> → <code>OTM/Shipment</code></div>
+  </div>
 </section>`
 }
 
