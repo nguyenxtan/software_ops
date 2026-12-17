@@ -1,3 +1,4 @@
+main = "apps/api/worker.js"
 name = "snpops-coming-soon"
 compatibility_date = "2026-09-01"
 workers_dev = false
@@ -5,3 +6,4 @@ routes = [{ pattern = "snpops.app", custom_domain = true }]
 
 [assets]
 directory = "./apps/web"
+binding = "ASSETS"

@@ -1,0 +1,47 @@
+import { createRemoteJWKSet, jwtVerify } from 'jose'
+
+const keys = createRemoteJWKSet(new URL('https://www.googleapis.com/oauth2/v3/certs'))
+const cookie = '__Host-snpops'
+const respond = (body, status = 200, headers = {}) =>
+  Response.json(body, { status, headers: { 'Cache-Control': 'no-store', ...headers } })
+
+export async function identity(token, env, verifier = keys) {
+  if (!env.GOOGLE_CLIENT_ID || !env.ADMIN_EMAIL || !token) throw Error()
+  const { payload } = await jwtVerify(token, verifier, {
+    algorithms: ['RS256'],
+    issuer: ['https://accounts.google.com', 'accounts.google.com'],
+    audience: env.GOOGLE_CLIENT_ID,
+    requiredClaims: ['exp', 'sub', 'iat'],
+    maxTokenAge: '1h'
+  })
+  if (payload.email_verified !== true || typeof payload.email !== 'string' || !payload.email) throw Error()
+  return {
+    email: payload.email,
+    role: payload.email === env.ADMIN_EMAIL ? 'admin' : 'pending'
+  }
+}
+
+export default {
+  async fetch(request, env) {
+    const { pathname, origin } = new URL(request.url)
+    const post = request.method === 'POST'
+    if (post && request.headers.get('Origin') !== origin) return respond({}, 403)
+    if (pathname === '/api/config') return respond({ clientId: env.GOOGLE_CLIENT_ID })
+    const session = (value, age) => ({
+      'Set-Cookie': cookie + '=' + value + '; Secure; HttpOnly; SameSite=Lax; Path=/; Max-Age=' + age
+    })
+    if (post && pathname === '/api/logout') return respond({}, 200, session('', 0))
+    const login = post && pathname === '/api/login'
+    if (!login && !['/api/me', '/api/admin'].includes(pathname)) return respond({}, 404)
+    try {
+      const token = login ? await request.text() :
+        request.headers.get('Cookie')?.match(/(?:^|;\s*)__Host-snpops=([^;]+)/)?.[1]
+      if (!token || token.length > 3900) return respond({}, 401)
+      const user = await identity(token, env)
+      if (pathname === '/api/admin' && user.role !== 'admin') return respond({}, 403)
+      return respond(user, 200, login ? session(token, 3600) : {})
+    } catch {
+      return respond({}, 401)
+    }
+  }
+}
