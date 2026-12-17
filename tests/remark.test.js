@@ -14,14 +14,15 @@ test('remark template v1 validates destination, order and final plate',()=>{
     [valid.replace('đến B','đến'),'DESTINATION']
   ]) assert.ok(validate(text).some(x=>x.startsWith('REMARK.'+code+' ')))
 })
-test('remark requires login and appears before other tools', async()=>{
+test('remark requires login and is the landing page for every role', async()=>{
   assert.equal(menuResponse(null,'remark').status,302)
   for (const role of ['user','admin','owner']) {
     const html=await menuResponse({role},'remark').text()
     assert.match(html,/Hoá đơn điện tử.*Kiểm tra remark/)
-    const overview = await menuResponse({role}).text()
-    assert.match(overview,/Kiểm tra remark/)
-    assert.doesNotMatch(overview + html,/UploadTool|Chuyển đổi cú pháp|Tra cứu tri thức|Quản lý tài liệu|Sắp ra mắt/)
+    const landing = await menuResponse({role}).text()
+    assert.equal(landing, html)
+    assert.doesNotMatch(landing,/Tổng quan/)
+    assert.doesNotMatch(landing + html,/UploadTool|Chuyển đổi cú pháp|Tra cứu tri thức|Quản lý tài liệu|Sắp ra mắt/)
     assert.match(html,/id="download"/)
   }
 })

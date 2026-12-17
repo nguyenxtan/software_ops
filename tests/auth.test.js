@@ -60,7 +60,7 @@ test('menu filters admin items', async () => {
   const html = await pending.text()
   assert.doesNotMatch(html, /Quản lý tài liệu|Phân quyền|Hộp thư/)
   assert.match(html, /Góp ý/)
-  assert.equal(html.match(/view=/g).length, 2)
+  assert.equal(html.match(/view=/g).length, 1)
   const admin = menuResponse(await check({}))
   assert.equal(admin.status, 200)
   assert.match(await admin.text(), /Phân quyền/)

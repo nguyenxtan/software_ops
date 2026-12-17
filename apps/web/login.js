@@ -5,14 +5,14 @@ const fail = () => { status.textContent = 'Không thể đăng nhập. Vui lòng
 async function login({ credential }) {
   try {
     const result = await fetch('/api/login', { method: 'POST', body: credential })
-    if (result.ok) location.replace('/menu')
+    if (result.ok) location.replace('/menu?view=remark')
     else fail()
   } catch { fail() }
 }
 
 async function start() {
   const me = await fetch('/api/me')
-  if (me.ok) return location.replace('/menu')
+  if (me.ok) return location.replace('/menu?view=remark')
   const { clientId } = await (await fetch('/api/config')).json()
   if (!clientId) return fail()
   status.textContent = 'Tiếp tục bằng tài khoản Google của bạn.'
