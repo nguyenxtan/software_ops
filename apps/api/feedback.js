@@ -6,13 +6,13 @@ const date = new Intl.DateTimeFormat('vi-VN', {
 })
 
 export async function feedback(request, user, db) {
-  const admin = user.role === 'admin'
+  const owner = user.role === 'owner'
   const url = new URL(request.url)
-  const page = (content, status = 200) => new Response(menu(admin,
-    '<h1>' + (admin ? 'Hộp thư góp ý' : 'Góp ý') + '</h1><a href="/menu">← Tổng quan</a>' + content
+  const page = (content, status = 200) => new Response(menu(user.role,
+    '<h1>' + (owner ? 'Hộp thư góp ý' : 'Góp ý') + '</h1><a href="/menu">← Tổng quan</a>' + content
   ), { status, headers: { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'private, no-store' } })
 
-  if (admin) {
+  if (owner) {
     if (request.method !== 'GET') return page('', 405)
     const before = Number(url.searchParams.get('before'))
     const { results } = await db.prepare(
@@ -32,11 +32,11 @@ export async function feedback(request, user, db) {
     <form method="post" action="/feedback">
       <label for="message">Bạn muốn cải thiện điều gì ở Snpops?</label>
       <textarea id="message" name="message" rows="6" required maxlength="2000" placeholder="Nhập góp ý của bạn…">${escape(draft)}</textarea>
-      <p>Quản trị viên sẽ thấy nội dung và email ${escape(user.email)}. Vui lòng không gửi mật khẩu hoặc dữ liệu nội bộ.</p>
+      <p>Chủ hệ thống sẽ thấy nội dung và email ${escape(user.email)}. Vui lòng không gửi mật khẩu hoặc dữ liệu nội bộ.</p>
       <button>Gửi góp ý</button>
     </form></section>`, status)
 
-  if (request.method === 'GET') return form(url.searchParams.has('sent') ? 'Đã gửi góp ý đến quản trị viên. Cảm ơn bạn!' : '')
+  if (request.method === 'GET') return form(url.searchParams.has('sent') ? 'Đã gửi góp ý đến chủ hệ thống. Cảm ơn bạn!' : '')
   if (request.method !== 'POST') return page('', 405)
   if (Number(request.headers.get('content-length')) > 32000) return form('Nội dung quá dài.', 413)
   const message = new URLSearchParams(await request.text()).get('message')?.trim()

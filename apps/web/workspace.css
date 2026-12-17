@@ -71,3 +71,12 @@ main{padding-top:20px}
 footer{margin-top:6px}
 .notice,article,section{padding:16px}
 }
+.directory{margin-top:24px}
+.person,.lookup{display:flex;align-items:center;gap:12px;padding:16px 0;border-bottom:1px solid #e2eaf0;flex-wrap:wrap}
+.person:first-child{padding-top:0}
+.person div,.person strong,.lookup input{flex:1;min-width:0}
+.person p{margin:0}
+.directory input,.directory select{font:inherit;color:inherit;padding:10px;border:1px solid #bccbd7;background:white;border-radius:9px}
+.directory button{padding:11px 20px}
+.directory a{display:inline-block;color:#007968;margin:10px}
+@media(max-width:600px){.person div,.person strong{flex-basis:100%}.person select{flex:1}}

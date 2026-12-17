@@ -3,7 +3,17 @@ import assert from 'node:assert/strict'
 import { SignJWT, generateKeyPair } from 'jose'
 import { identity } from '../apps/api/worker.js'
 
-const env = { GOOGLE_CLIENT_ID: 'test', ADMIN_EMAIL: 'owner@example.com' }
+import { DatabaseSync } from 'node:sqlite'
+import { readFileSync } from 'node:fs'
+import { users } from '../apps/api/users.js'
+const sqliteRoles = new DatabaseSync(':memory:')
+sqliteRoles.exec(readFileSync('migrations/0002-users.sql', 'utf8'))
+const DB = { prepare: sql => ({ bind: (...args) => ({
+  first: () => sqliteRoles.prepare(sql).get(...args),
+  run: () => ({ meta: sqliteRoles.prepare(sql).run(...args) }),
+  all: () => ({ results: sqliteRoles.prepare(sql).all(...args) })
+}) }) }
+const env = { DB, GOOGLE_CLIENT_ID: 'test', ADMIN_EMAIL: 'owner@example.com' }
 const { publicKey, privateKey } = await generateKeyPair('RS256')
 async function check(overrides) {
   const token = await new SignJWT({
@@ -13,7 +23,7 @@ async function check(overrides) {
   return identity(token, env, publicKey)
 }
 test('exact verified owner only', async () => {
-  assert.equal((await check({})).role, 'admin')
+  assert.equal((await check({})).role, 'owner')
   for (const email of ['other@example.com','owner+alias@example.com','owner@example.com.fake']) {
     assert.equal((await check({ email, role: 'admin' })).role, 'user')
   }
@@ -52,7 +62,7 @@ test('menu filters admin items', async () => {
   assert.equal(html.match(/view=/g).length, 6)
   const admin = menuResponse(await check({}))
   assert.equal(admin.status, 200)
-  assert.equal((await admin.text()).match(/view=/g).length, 8)
+  assert.equal((await admin.text()).match(/view=/g).length, 7)
 })
 
 test('feedback persists with verified email, visible only in admin inbox', async () => {
@@ -78,4 +88,32 @@ test('feedback persists with verified email, visible only in admin inbox', async
   assert.match(inbox, /user@example.com/)
   assert.match(inbox, /&lt;script&gt;private/)
   sqlite.close()
+})
+
+test('owner alone can grant and revoke admin, without granting inbox or role access', async () => {
+  const { menuResponse } = await import('../apps/api/worker.js')
+  const { feedback } = await import('../apps/api/feedback.js')
+  const owner = await check({})
+  const claims = { sub: '456', email: 'new@example.com' }
+  const user = await check(claims)
+  const id = sqliteRoles.prepare("SELECT id FROM users WHERE google_sub='456'").get().id
+  const call = (actor,role) => users(new Request('https://example.com/users',
+    role ? {method:'POST',body:new URLSearchParams({id,email:claims.email,role})} : {}),actor,DB)
+  assert.match(await (await call(owner)).text(), /new@example.com/)
+  assert.equal((await call(user,'admin')).status,403)
+  assert.equal((await call(owner,'owner')).status,400)
+  assert.equal((await call(owner,'admin')).status,303)
+  const admin = await check(claims)
+  assert.equal(admin.role,'admin')
+  assert.equal((await call(admin)).status,403)
+  assert.equal((await call(admin,'admin')).status,403)
+  assert.equal(menuResponse(admin,'access').status,403)
+  const html = await menuResponse(admin).text()
+  assert.match(html,/Quản lý tài liệu/)
+  assert.doesNotMatch(html,/Phân quyền|Hộp thư|\/users/)
+  const form = await feedback(new Request('https://example.com/feedback'),admin,DB)
+  assert.match(await form.text(),/Gửi góp ý/)
+  assert.equal((await call(owner,'user')).status,303)
+  assert.equal((await check(claims)).role,'user')
+  assert.equal((await check({})).role,'owner')
 })

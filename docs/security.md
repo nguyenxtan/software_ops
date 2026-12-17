@@ -1,5 +1,5 @@
 # Quyền và ranh giới dữ liệu
-Hai vai trò gồm người dùng và quản trị. Người dùng tra cứu và dùng công cụ trong phạm vi được cấp. Quản trị quản lý tài liệu, duyệt, thu hồi và phân quyền trong phạm vi phụ trách. Mặc định từ chối. Quyền quản trị không tự mở toàn bộ dữ liệu.
+Chủ hệ thống (owner) là tài khoản Google đã xác minh trùng chính xác ADMIN_EMAIL. Chỉ chủ hệ thống được phân quyền và xem hộp thư góp ý. Admin thấy thêm Quản lý tài liệu. Người dùng và Admin có thể gửi góp ý. Mỗi yêu cầu kiểm tra lại vai trò theo mã tài khoản Google. Đổi email sẽ đặt lại quyền người dùng. Quyền quản trị không tự mở toàn bộ dữ liệu.
 
 SNPApp cần truyền danh tính người dùng theo cơ chế ủy quyền được phê duyệt. Quyền thực tế là giao giữa quyền ứng dụng, quyền người dùng và chính sách tài liệu. Nếu chỉ xác thực được ứng dụng, giới hạn ở kho được phê duyệt riêng cho ứng dụng đó. Không dùng tài khoản quản trị chung.
 

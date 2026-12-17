@@ -7,12 +7,14 @@ const sections = [
 ]
 const icon = path => `<svg aria-hidden="true" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="${path}"/></svg>`
 const home = ['home','Tổng quan','','M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z']
-const href = id => id === 'feedback' ? '/feedback' : id === 'home' ? '/menu' : '/menu?view=' + id
+const href = id => id === 'access' ? '/users' : id === 'feedback' ? '/feedback' : id === 'home' ? '/menu' : '/menu?view=' + id
 
-export default function menu(admin, content, view) {
-  const items = admin ? sections : sections.slice(0,3)
-  const feedback = ['feedback',admin ? 'Hộp thư góp ý' : 'Góp ý','','M3 4h18v13H9l-6 4zM8 9h8m-8 4h5']
-  const current = content ? feedback : items.find(item => item[0] === view) || home
+export default function menu(role, content, view) {
+  const owner = role === 'owner'
+  const admin = owner || role === 'admin'
+  const items = sections.slice(0, owner ? 5 : admin ? 4 : 3)
+  const feedback = ['feedback',owner ? 'Hộp thư góp ý' : 'Góp ý','','M3 4h18v13H9l-6 4zM8 9h8m-8 4h5']
+  const current = content && view !== 'access' ? feedback : items.find(item => item[0] === view) || home
   const link = ([id,title,,path]) => `<a href="${href(id)}" ${id === current[0] ? 'aria-current="page"' : ''}>${icon(path)}${title}</a>`
   const overview = `
     <div class="hero"><div><small>SNPOPS.APP</small><h1>Không gian vận hành</h1>
@@ -22,7 +24,7 @@ export default function menu(admin, content, view) {
       <a class="card" href="${href(id)}"><i>${icon(path)}</i><strong>${title}</strong>
       <p>${desc}</p><footer><span>Sắp ra mắt</span>↗</footer></a>`).join('')}</div>
     <a class="notice" href="/feedback"><i>${icon(feedback[3])}</i><div><strong>${feedback[1]}</strong>
-    <p>${admin ? 'Xem phản hồi mới nhất từ người dùng.' : 'Gửi ý tưởng hoặc báo lỗi cho quản trị viên.'}</p></div>→</a>`
+    <p>${owner ? 'Xem phản hồi mới nhất từ người dùng.' : 'Gửi ý tưởng hoặc báo lỗi cho chủ hệ thống.'}</p></div>→</a>`
   return `<!doctype html>
 <html lang="vi">
 <meta charset="utf-8">
@@ -38,7 +40,7 @@ export default function menu(admin, content, view) {
 </aside>
 <button class="shade" aria-label="Đóng" onclick="toggle(false)"></button>
 <header><button id="openNav" class="mobile" aria-label="Mở menu" aria-controls="sidebar" aria-expanded="false" onclick="toggle(true)">☰</button>
-<b>${current[1]}</b><div class="role">${admin ? 'Quản trị viên' : 'Người dùng'}${icon('M16 8a4 4 0 1 1-8 0 4 4 0 0 1 8 0M4 21a8 7 0 0 1 16 0')}</div></header>
+<b>${current[1]}</b><div class="role">${owner ? 'Chủ hệ thống' : admin ? 'Admin' : 'Người dùng'}${icon('M16 8a4 4 0 1 1-8 0 4 4 0 0 1 8 0M4 21a8 7 0 0 1 16 0')}</div></header>
 <main>${content || (current === home ? overview : `
 <a href="/menu">← Tổng quan</a><section><i>${icon(current[3])}</i><h1>${current[1]}</h1><p>${current[2]}</p><span>Sắp ra mắt</span></section>`)}</main>
 <script>

@@ -1,3 +1,4 @@
+import { resolveRole, users } from './users.js'
 import { feedback } from './feedback.js'
 import menu from './menu.js'
 import { createRemoteJWKSet, jwtVerify } from 'jose'
@@ -17,10 +18,10 @@ export async function identity(token, env, verifier = keys) {
     maxTokenAge: '1h'
   })
   if (payload.email_verified !== true || typeof payload.email !== 'string' || !payload.email) throw Error()
-  return {
-    email: payload.email,
-    role: payload.email === env.ADMIN_EMAIL ? 'admin' : 'user'
-  }
+  if (typeof payload.sub !== 'string' || !payload.sub) throw Error()
+  const email = payload.email
+  const role = email === env.ADMIN_EMAIL ? 'owner' : await resolveRole(env.DB, payload.sub, email)
+  return { email, role }
 }
 
 const readToken = request => request.headers.get('Cookie')?.match(/(?:^|;\s*)__Host-snpops=([^;]+)/)?.[1]
@@ -34,10 +35,17 @@ export default {
     const session = (value, age) => ({
       'Set-Cookie': cookie + '=' + value + '; Secure; HttpOnly; SameSite=Lax; Path=/; Max-Age=' + age
     })
-    if (pathname === '/menu' || pathname === '/feedback') {
+    if (['/menu', '/feedback', '/users'].includes(pathname)) {
       const headers = { 'Cache-Control': 'private, no-store', Location: '/' }
       if (post && pathname === '/menu') return new Response(null, { status: 303, headers: { ...headers, ...session('', 0) } })
       const user = await identity(readToken(request), env).catch(() => null)
+      if (user && pathname === '/users') {
+        try {
+          return await users(request, user, env.DB)
+        } catch {
+          return new Response('Không thể quản lý người dùng. Vui lòng thử lại.', { status: 503 })
+        }
+      }
       if (user && pathname === '/feedback') {
         try {
           return await feedback(request, user, env.DB)
@@ -55,7 +63,7 @@ export default {
         readToken(request)
       if (!token || token.length > 3900) return respond({}, 401)
       const user = await identity(token, env)
-      if (pathname === '/api/admin' && user.role !== 'admin') return respond({}, 403)
+      if (pathname === '/api/admin' && user.role === 'user') return respond({}, 403)
       return respond(user, 200, login ? session(token, 3600) : {})
     } catch {
       return respond({}, 401)
@@ -68,5 +76,8 @@ export function menuResponse(user, view) {
   if (!user) {
     return new Response(null, { status: 302, headers: { ...headers, Location: '/' } })
   }
-  return new Response(menu(user.role === 'admin', null, view), { headers: { ...headers, 'Content-Type': 'text/html; charset=utf-8' } })
+  if (view === 'access') return user.role === 'owner'
+    ? new Response(null, { status: 302, headers: { ...headers, Location: '/users' } })
+    : new Response(null, { status: 403, headers })
+  return new Response(menu(user.role, null, view), { headers: { ...headers, 'Content-Type': 'text/html; charset=utf-8' } })
 }
