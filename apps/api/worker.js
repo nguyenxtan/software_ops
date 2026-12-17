@@ -45,7 +45,7 @@ export default {
           return new Response('Không thể xử lý góp ý. Vui lòng thử lại.', { status: 503 })
         }
       }
-      return menuResponse(user)
+      return menuResponse(user, new URL(request.url).searchParams.get("view"))
     }
     if (post && pathname === '/api/logout') return respond({}, 200, session('', 0))
     const login = post && pathname === '/api/login'
@@ -63,10 +63,10 @@ export default {
   }
 }
 
-export function menuResponse(user) {
+export function menuResponse(user, view) {
   const headers = { 'Cache-Control': 'private, no-store' }
   if (!user) {
     return new Response(null, { status: 302, headers: { ...headers, Location: '/login' } })
   }
-  return new Response(menu(user.role === 'admin'), { headers: { ...headers, 'Content-Type': 'text/html; charset=utf-8' } })
+  return new Response(menu(user.role === 'admin', null, view), { headers: { ...headers, 'Content-Type': 'text/html; charset=utf-8' } })
 }

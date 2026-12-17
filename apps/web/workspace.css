@@ -1,0 +1,73 @@
+*{box-sizing:border-box}
+body{--rail:252px;margin:0;padding-left:var(--rail);background:#f4f7fa;color:#142c40;font:15px/1.55 system-ui,sans-serif}
+button,a{font:inherit;color:inherit;cursor:pointer;border:0;background:none;text-decoration:none}
+aside{position:fixed;inset:0 auto 0 0;width:var(--rail);background:#0a2032;color:#d2e1ea;padding:0 16px;display:flex;flex-direction:column;overflow:auto;z-index:3}
+.brand,nav a,button,header,.role,footer,.notice{display:flex;align-items:center;gap:12px}
+.brand{font-size:22px;font-weight:750;letter-spacing:-1px;color:white;padding:24px 12px 36px}
+.brand svg{width:30px;height:30px;color:#53e4c1}
+.brand span{margin-left:-12px;color:#53e4c1}
+nav a,button{padding:12px;border-radius:9px;font-size:14px;font-weight:550}
+nav a{margin:3px 0}
+nav a:hover,aside button:hover{background:#183448}
+nav a[aria-current]{background:#154748;color:#79f1d5}
+small{display:block;font-size:11px;letter-spacing:1.5px;font-weight:700}
+nav small{color:#91a9bb;margin:30px 12px 8px}
+aside form{margin-top:auto;padding:20px 0;border-top:1px solid #203c50}
+aside button{width:100%}
+header{background:white;height:72px;border-bottom:1px solid #dfe6ed;padding:0 4%;justify-content:space-between}
+.role{font-size:14px;color:#445a6b}
+.role svg,i{color:#007968;background:#d9f7ee;border-radius:12px;padding:11px;width:46px;height:46px;display:grid;place-items:center}
+.role svg{border-radius:50%;width:36px;height:36px;padding:8px}
+main{padding:32px 4%;max-width:1450px}
+.hero{background:url('/port.svg') right bottom/auto 97% no-repeat,linear-gradient(115deg,#10334b,#126a70);border-radius:18px;color:white;overflow:hidden}
+.hero div{padding:40px 4%;background:linear-gradient(90deg,#10334b 15%,#10334bd9 40%,transparent 85%)}
+.hero small{color:#76efd3}
+h1{letter-spacing:-1px;font-size:clamp(26px,2.5vw,38px);line-height:1.2;margin:10px 0}
+h2{font-size:20px;margin:32px 0 16px;letter-spacing:-.5px}
+p{color:#566c7d;margin:6px 0 0;font-size:14px}
+.hero p{color:#daedf3;font-size:16px;max-width:65%}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
+.card,.notice,article,section{background:white;border:1px solid #dfe6ed;border-radius:16px;padding:24px;box-shadow:0 3px 6px #0d2e4205;overflow-wrap:anywhere}
+.card{display:flex;flex-direction:column}
+.card:hover,.notice:hover{border-color:#159889;box-shadow:0 6px 18px #0d2e4210}
+.card:nth-child(2) i{background:#e5efff;color:#3866c0}
+.card:nth-child(3) i{background:#eeeaff;color:#7352be}
+.card strong{font-size:17px;margin-top:20px}
+.card p{margin-bottom:26px}
+footer{margin-top:auto;justify-content:space-between;color:#607488;font-size:19px}
+footer span,section span{display:inline-block;font-size:12px;padding:4px 10px;background:#f0f4f8;color:#496175;border-radius:20px}
+.notice,article,section{margin-top:20px}
+.notice div{flex:1}
+.notice p{margin:0}
+.notice i{background:#edf4f7;color:#375a6d}
+main>a:not(.notice){color:#007968;display:inline-block;margin:10px 16px 8px 0}
+article p{white-space:pre-wrap}
+time{display:block;color:#647686;font-size:13px}
+section p{margin:12px 0 20px}
+textarea{width:100%;display:block;font:inherit;padding:16px;border:1px solid #bccbd7;border-radius:10px;margin-top:12px;resize:vertical}
+section button{background:#007968;color:white;padding:12px 24px}
+[role=status]{background:#e4f9f4;padding:12px;color:#07584c}
+.mobile,.shade{display:none}
+@media(max-width:1050px){.grid{gap:10px}.card{padding:16px}}
+@media(max-width:800px){
+body{padding:0}
+aside{display:none}
+.shown aside{display:flex}
+.shown .shade{display:block;position:fixed;inset:0;background:#03142388;z-index:2;border-radius:0}
+.mobile{display:block;width:auto;font-size:22px;padding:4px}
+.brand button,.role{margin-left:auto}
+header{height:60px;justify-content:flex-start;font-size:14px}
+main{padding-top:20px}
+}
+@media(max-width:650px){
+.grid{grid-template-columns:1fr}
+.role{font-size:0;gap:0}
+.hero{background-size:230px auto,cover}
+.hero div{padding:24px 18px 78px}
+.hero p{font-size:14px;max-width:100%}
+.card{display:grid;grid-template-columns:auto 1fr;gap:4px 14px}
+.card i{grid-row:1/4}
+.card strong,.card p{margin:0}
+footer{margin-top:6px}
+.notice,article,section{padding:16px}
+}

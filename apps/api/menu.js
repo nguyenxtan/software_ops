@@ -1,54 +1,57 @@
-const items = [
-  ['Kiểm tra UploadTool', 'Kiểm tra định dạng và phát hiện lỗi trong tệp.'],
-  ['Chuyển đổi cú pháp', 'Chuyển dữ liệu sang cú pháp cần dùng.'],
-  ['Tra cứu tri thức', 'Tìm hướng dẫn theo mã lỗi hoặc từ khóa.'],
+const sections = [
+  ['upload', 'Kiểm tra UploadTool', 'Kiểm tra định dạng và phát hiện lỗi trong tệp trước khi tải lên.', 'M4 16v4h16v-4M12 16V3m-5 5 5-5 5 5'],
+  ['convert', 'Chuyển đổi cú pháp', 'Chuyển dữ liệu sang cú pháp phù hợp với từng nghiệp vụ.', 'M3 7h17l-4-4M21 17H4l4 4'],
+  ['search', 'Tra cứu tri thức', 'Tìm hướng dẫn xử lý theo mã lỗi hoặc từ khóa.', 'M17 17l5 5M18 10a8 8 0 1 1-16 0 8 8 0 1 1 16 0'],
+  ['documents', 'Quản lý tài liệu', 'Duyệt và cập nhật tài liệu vận hành.', 'M2 5h8l2 3h10v12H2z'],
+  ['access', 'Phân quyền', 'Quản lý quyền truy cập của từng tài khoản.', 'M12 2 3 6v6q1 6 9 10 8-4 9-10V6zM8 12l3 3 5-6']
 ]
-const adminItems = [
-  ['Quản lý tài liệu', 'Duyệt và cập nhật tài liệu vận hành.'],
-  ['Phân quyền', 'Quản lý quyền truy cập của từng tài khoản.']
-]
+const icon = path => `<svg aria-hidden="true" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="${path}"/></svg>`
+const home = ['home','Tổng quan','','M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z']
+const href = id => id === 'feedback' ? '/feedback' : id === 'home' ? '/menu' : '/menu?view=' + id
 
-export default (admin, content) => `<!doctype html>
+export default function menu(admin, content, view) {
+  const items = admin ? sections : sections.slice(0,3)
+  const feedback = ['feedback',admin ? 'Hộp thư góp ý' : 'Góp ý','','M3 4h18v13H9l-6 4zM8 9h8m-8 4h5']
+  const current = content ? feedback : items.find(item => item[0] === view) || home
+  const link = ([id,title,,path]) => `<a href="${href(id)}" ${id === current[0] ? 'aria-current="page"' : ''}>${icon(path)}${title}</a>`
+  const overview = `
+    <div class="hero"><div><small>SNPOPS.APP</small><h1>Không gian vận hành</h1>
+    <p>Công cụ và hướng dẫn cho công việc hằng ngày.</p></div></div>
+    <h2>Công cụ vận hành</h2>
+    <div class="grid">${items.slice(0,3).map(([id,title,desc,path]) => `
+      <a class="card" href="${href(id)}"><i>${icon(path)}</i><strong>${title}</strong>
+      <p>${desc}</p><footer><span>Sắp ra mắt</span>↗</footer></a>`).join('')}</div>
+    <a class="notice" href="/feedback"><i>${icon(feedback[3])}</i><div><strong>${feedback[1]}</strong>
+    <p>${admin ? 'Xem phản hồi mới nhất từ người dùng.' : 'Gửi ý tưởng hoặc báo lỗi cho quản trị viên.'}</p></div>→</a>`
+  return `<!doctype html>
 <html lang="vi">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Snpops.app · ${content ? 'Góp ý' : 'Menu vận hành'}</title>
-<style>
-*{box-sizing:border-box}
-body{margin:0;background:radial-gradient(ellipse at 50% 110%,#10434c,transparent 65%),#071420;color:#f5faff;font:16px system-ui,sans-serif;min-height:100svh}
-main{max-width:790px;margin:auto;padding:32px 5vw 60px}
-header,summary{display:flex;align-items:center;justify-content:space-between;gap:12px}
-header{font-size:21px;letter-spacing:-.6px}
-button,details{border:1px solid #294455;background:#102232;color:inherit;border-radius:16px}
-button{cursor:pointer;padding:10px 16px;font-weight:600;border-radius:24px}
-h1{font-size:clamp(30px,6vw,44px);letter-spacing:-.05em;margin:6px 0 28px}
-small,span{color:#53e4c1}
-small{display:block;margin-top:48px;font-weight:600}
-details{margin:12px 0}
-summary{padding:20px;cursor:pointer;font-weight:600;list-style:none}
-summary::-webkit-details-marker{display:none}
-summary:after{content:'+';font-size:20px;color:#81adbb}
-details[open] summary:after{content:'−'}
-span{margin-left:auto;font-size:12px;white-space:nowrap}
-p{margin:0;padding:0 20px 20px;color:#bbced9;line-height:1.6}
-details[open],details:hover,button:hover{border-color:#53e4c1}
-a{color:#53e4c1;text-decoration:none}
-.link,article,section{display:block;background:#102232;border:1px solid #294455;border-radius:16px;padding:20px;margin:12px 0;overflow-wrap:anywhere}
-.link{font-weight:600;border-color:#338779}
-.link b{float:right}
-textarea{display:block;width:100%;font:inherit;background:#071420;color:inherit;border:1px solid #426071;border-radius:10px;margin:14px 0;padding:14px;resize:vertical}
-article p,section p{padding:12px 0 0;white-space:pre-wrap}
-time{display:block;color:#81adbb;font-size:13px;margin-top:6px}
-section button{margin-top:18px;background:#53e4c1;color:#071420}
-</style>
-<main>
-<header><strong>Snpops<span style="font-size:inherit">.app</span></strong>
-<form method="post" action="/menu"><button>Đăng xuất</button></form></header>
-<small>${admin ? 'Quản trị viên' : 'Người dùng'}</small>
-${content || `
-<h1>Menu vận hành</h1>
-${(admin ? [...items, ...adminItems] : items).map(([title, description]) => `<details><summary>${title}<span>Sắp ra mắt</span></summary><p>${description}</p></details>`).join('')}
-<a class="link" href="/feedback">${admin ? 'Hộp thư góp ý' : 'Góp ý'} <b>→</b></a>`}
-</main>
-<script>onpageshow = event => { if (event.persisted) location.reload() }</script>
-</html>`
+<title>${current[1]} · Snpops.app</title>
+<link rel="stylesheet" href="/workspace.css">
+<aside id="sidebar">
+  <div class="brand">${icon('M2 7 12 2 22 7 12 12zM2 12l10 5 10-5M2 17l10 5 10-5')}Snpops<span>.app</span><button class="mobile" aria-label="Đóng menu" onclick="toggle(false)">×</button></div>
+  <nav>${link(home)}<small>CÔNG CỤ</small>${items.slice(0,3).map(link).join('')}
+  ${admin ? '<small>QUẢN TRỊ</small>' + items.slice(3).map(link).join('') : ''}
+  <small>PHẢN HỒI</small>${link(feedback)}</nav>
+  <form method="post" action="/menu"><button>${icon('M10 3H3v18h7M8 12h13l-5-5m5 5-5 5')}Đăng xuất</button></form>
+</aside>
+<button class="shade" aria-label="Đóng" onclick="toggle(false)"></button>
+<header><button id="openNav" class="mobile" aria-label="Mở menu" aria-controls="sidebar" aria-expanded="false" onclick="toggle(true)">☰</button>
+<b>${current[1]}</b><div class="role">${admin ? 'Quản trị viên' : 'Người dùng'}${icon('M16 8a4 4 0 1 1-8 0 4 4 0 0 1 8 0M4 21a8 7 0 0 1 16 0')}</div></header>
+<main>${content || (current === home ? overview : `
+<a href="/menu">← Tổng quan</a><section><i>${icon(current[3])}</i><h1>${current[1]}</h1><p>${current[2]}</p><span>Sắp ra mắt</span></section>`)}</main>
+<script>
+function toggle(open) {
+  document.body.classList.toggle('shown',open)
+  const trigger = document.querySelector('#openNav')
+  trigger.setAttribute('aria-expanded',String(open))
+  document.querySelector('main').inert = open
+  if(open) document.querySelector('aside button').focus()
+  else trigger.focus()
+}
+addEventListener('keydown', e => { if(e.key === 'Escape') toggle(false) })
+matchMedia('(max-width: 800px)').onchange = () => toggle(false)
+onpageshow = e => { if(e.persisted) location.reload() }
+</script></html>`
+}

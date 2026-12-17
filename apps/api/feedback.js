@@ -9,7 +9,7 @@ export async function feedback(request, user, db) {
   const admin = user.role === 'admin'
   const url = new URL(request.url)
   const page = (content, status = 200) => new Response(menu(admin,
-    '<h1>' + (admin ? 'Hộp thư góp ý' : 'Góp ý') + '</h1><a href="/menu">← Menu vận hành</a>' + content
+    '<h1>' + (admin ? 'Hộp thư góp ý' : 'Góp ý') + '</h1><a href="/menu">← Tổng quan</a>' + content
   ), { status, headers: { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'private, no-store' } })
 
   if (admin) {

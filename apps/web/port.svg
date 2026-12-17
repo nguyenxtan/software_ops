@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 520 200">
+<circle cx="380" cy="92" r="67" fill="#a3f7df" opacity=".19"/>
+<g fill="none" stroke="#89ddce" stroke-width="3" stroke-linejoin="round">
+<path id="crane" d="M274 150l16-91h8l14 91m-33-32h28l-22-27h17l-18 27m-30-60h129v-6H254zM258 52l35-33 79 33m-82 0 3-33 5 33m51 6v36m-9 0h18"/>
+<use href="#crane" transform="translate(195 26) scale(.86)"/>
+</g>
+<path fill="#83e7cc" d="M337 95h24v14h-24zM215 130h32v17h-32zM250 130h32v17h-32zM250 110h32v17h-32zM320 130h32v17h-32zM355 130h32v17h-32zM390 130h32v17h-32z"/>
+<path fill="#3aa6a6" d="M285 130h32v17h-32zM285 110h32v17h-32zM355 110h32v17h-32zM390 110h32v17h-32zM425 130h32v17h-32z"/>
+<path fill="#c3eee3" d="M164 147v-32h-6v-10h51v10h-7v32zM177 105V83h3v22z"/>
+<path fill="#0b3045" d="M163 108h40v4h-40zM134 141h66l14 9h220l19-12h45l-35 37H154z"/>
+<path fill="none" stroke="#84f1da" stroke-width="2" d="M146 163h328M70 176h450m-380 8h98m28 0h160m-236 9h141m115-9h52"/>
+</svg>
