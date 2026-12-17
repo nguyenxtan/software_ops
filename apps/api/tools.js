@@ -68,20 +68,19 @@ const pages = {
   <div class="xmlBar">
     <span class="detect" id="detect" data-state="empty">Chưa có JSON</span>
     <span class="sp"></span>
-    <button type="button" id="formatJson">Định dạng JSON</button>
-    <button type="button" class="danger" data-run="clear">Xoá</button>
+        <button type="button" class="danger" data-run="clear">Xoá</button>
   </div>
   <div class="xmlGrid">
     <div class="pane">
-      <div class="paneHead"><b>JSON input</b><small id="jsonMeta"></small></div>
+      <div class="paneHead"><b>JSON input</b><small id="jsonMeta"></small><span class="sp"></span><button type="button" id="formatJson">Beautify JSON</button></div>
       <textarea id="jsonInput" placeholder='{"data": { ... }}' spellcheck="false"></textarea>
       <p class="paneErr" id="jsonErr" hidden></p>
     </div>
     <div class="convert"><button type="button" class="primary" data-run="xml" title="Ctrl/⌘ + Enter">Convert →</button></div>
     <div class="pane">
       <div class="paneHead"><b>SOAP XML</b><small id="outMeta"></small><span class="sp"></span>
-        <button type="button" id="copyOut">Copy</button><button type="button" id="downloadXml">Tải .xml</button><button type="button" id="clearOut" hidden>Xoá</button></div>
-      <textarea id="output" placeholder="XML hiện ở đây…" spellcheck="false" readonly></textarea>
+        <button type="button" id="beautifyXml">Beautify XML</button><button type="button" id="copyOut">Copy</button><button type="button" id="downloadXml">Tải .xml</button><button type="button" id="clearOut" hidden>Xoá</button></div>
+      <textarea id="output" placeholder="XML hiện ở đây…" spellcheck="false" ></textarea>
     </div>
   </div>
   <ul class="xmlHelp">

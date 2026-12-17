@@ -239,7 +239,7 @@ if(tool==='xml'){
   input.oninput=check
   input.onkeydown=e=>{if(e.key==='Enter'&&(e.ctrlKey||e.metaKey)){e.preventDefault();convertJsonToXml()}}
   $('formatJson').onclick=()=>{
-    try{input.value=JSON.stringify(JSON.parse(input.value),null,2);check()}
+    try{input.value=JSON.stringify(JSON.parse(input.value),null,2);check();toast('Đã beautify JSON')}
     catch{fail('JSON không hợp lệ','JSON_INVALID')}
   }
   $('downloadXml').onclick=()=>{
@@ -248,6 +248,23 @@ if(tool==='xml'){
     a.href=URL.createObjectURL(new Blob([out.value],{type:'application/xml'}))
     a.download=(kind(input.value).replace(' ','')||'otm')+'.xml';a.click()
     setTimeout(()=>URL.revokeObjectURL(a.href),1000)
+  }
+  // Re-indent XML with 2 spaces; text-only elements stay on one line.
+  $('beautifyXml').onclick=()=>{
+    const xml=out.value.trim()
+    if(!xml)return toast('Chưa có XML','warn')
+    const doc=new DOMParser().parseFromString(xml,'application/xml')
+    if(doc.querySelector('parsererror'))return fail('XML không hợp lệ','XML_INVALID')
+    const esc=t=>t.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')
+    const attrs=n=>[...n.attributes].map(a=>` ${a.name}="${esc(a.value).replace(/"/g,'&quot;')}"`).join('')
+    const walk=(n,d)=>{
+      const pad='  '.repeat(d)
+      const kids=[...n.childNodes].filter(c=>c.nodeType===1||(c.nodeType===3&&c.nodeValue.trim())||c.nodeType===8)
+      if(!kids.length)return `${pad}<${n.nodeName}${attrs(n)}/>`
+      if(kids.every(c=>c.nodeType===3))return `${pad}<${n.nodeName}${attrs(n)}>${esc(n.textContent.trim())}</${n.nodeName}>`
+      return `${pad}<${n.nodeName}${attrs(n)}>\n`+kids.map(c=>c.nodeType===1?walk(c,d+1):c.nodeType===8?`${pad}  <!--${c.nodeValue}-->`:pad+'  '+esc(c.nodeValue.trim())).join('\n')+`\n${pad}</${n.nodeName}>`
+    }
+    out.value=walk(doc.documentElement,0);updateMeta();toast('Đã beautify XML')
   }
   const clear=run.clear
   run.clear=()=>{clear();check()}
