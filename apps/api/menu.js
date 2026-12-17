@@ -40,6 +40,8 @@ function toggle(open) {
 }
 addEventListener('keydown', e => { if(e.key === 'Escape') toggle(false) })
 matchMedia('(max-width: 800px)').onchange = () => toggle(false)
+// Open the date picker from anywhere in the field, not just the icon.
+addEventListener('click', e => { const d = e.target.closest?.('input[type=date]'); try { d?.showPicker() } catch {} })
 onpageshow = e => { if(e.persisted) location.reload() }
 </script></html>`
 }

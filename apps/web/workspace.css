@@ -101,3 +101,15 @@ time{display:block;float:none}
 .pager{display:flex;justify-content:space-between;margin-top:10px}
 .directory .empty{color:#53697b;padding:16px 0}
 @media(max-width:540px){.person>div{flex:1 1 calc(100% - 44px)!important;text-align:left!important}.person p{justify-content:flex-start!important}.person select{flex:1}.userStats{gap:6px}.userStats div{padding:8px 10px}.dirHead .lookup{flex-basis:100%}}
+
+/* Shared form controls: one height, one border, one focus ring. */
+main input:not([type=hidden],[type=file],[type=checkbox],[type=radio]),main select{box-sizing:border-box;height:38px;padding:0 12px;border:1px solid #ccd7df;border-radius:6px;background-color:#fff;font:inherit;font-size:14px;line-height:36px;color:#14374a;margin-top:4px;vertical-align:middle}
+main button{box-sizing:border-box;min-height:38px;vertical-align:middle}
+main .lookup input,main .lookup select,main .person select,main .lookup button,main .person button{margin-top:0}
+main input::placeholder{color:#8a9daa}
+main input:hover,main select:hover{border-color:#a9bccb}
+main input:focus,main select:focus{outline:none;border-color:#008979;box-shadow:0 0 0 3px #d5efe9}
+main select{appearance:none;-webkit-appearance:none;padding-right:34px;cursor:pointer;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' fill='none' stroke='%2353697b' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M2.5 4.5 6 8l3.5-3.5'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 12px center}
+main input[type=date]{position:relative;cursor:pointer;padding-right:36px;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' fill='none' stroke='%2353697b' stroke-width='1.5' stroke-linecap='round'%3E%3Crect x='2' y='3' width='12' height='11' rx='2'/%3E%3Cpath d='M2 6.5h12M5.5 1.5v3M10.5 1.5v3'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 11px center}
+main input[type=date]::-webkit-calendar-picker-indicator{position:absolute;inset:0;width:auto;height:auto;opacity:0;cursor:pointer}
+main input[type=date]::-webkit-datetime-edit{padding:0}
