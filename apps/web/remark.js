@@ -169,36 +169,70 @@ async function saveLog(rows){
 }
 
 let cursor=0
-let loading=false
-async function loadLog(){
-  if(loading)return
-  loading=true
+let filters=new URLSearchParams()
+let active
+const filterForm=$('logFilters')
+function logEntry(data){
+  const entry=document.createElement('details')
+  entry.className='logEntry'
+  entry.open=!filterForm
+  const time=new Date(data.created*1000).toLocaleString('vi-VN',{timeZone:'Asia/Ho_Chi_Minh'})
+  const account=filterForm ? '<strong>'+esc(data.account || 'Không rõ email')+'</strong> ' : ''
+  entry.innerHTML=`<summary>${account}${time} · ${data.issues.length} dòng lỗi</summary>`
+  const show=()=>{
+    if(!entry.open || entry.childElementCount>1)return
+    entry.insertAdjacentHTML('beforeend',data.issues.map(([line,...ids])=>
+      `<div class="logrow"><span>Dòng ${line}</span>${bullets(ids)}</div>`).join(''))
+  }
+  entry.ontoggle=show
+  show()
+  return entry
+}
+
+async function loadLog(reset=false){
+  active?.abort()
+  active=new AbortController()
+  const {signal}=active
   $('older').hidden=true
-  const entry=document.createElement('section')
-  $('entries').append(entry)
-  entry.textContent='Đang tải…'
+  if(reset){
+    cursor=0
+    $('entries').replaceChildren()
+    $('log').scrollTop=0
+    filters=filterForm ? new URLSearchParams(new FormData(filterForm)) : new URLSearchParams()
+    if(filterForm)filters.set('scope','all')
+  }
+  const message=document.createElement('p')
+  $('entries').append(message)
+  const from=filters.get('from'),to=filters.get('to')
+  if(from && to && from>to){
+    message.textContent='Ngày bắt đầu phải trước hoặc trùng ngày kết thúc.'
+    return
+  }
+  message.textContent='Đang tải…'
+  filters.set('before',cursor)
   try{
-    const response=await fetch(endpoint+'?before='+cursor)
+    const response=await fetch(endpoint+'?'+filters,{signal})
     if(!response.ok)throw Error()
     const data=await response.json()
-    if(!data){
-      entry.textContent=cursor?'Đã hết nhật ký.':'Chưa có lỗi được lưu.'
+    if(signal.aborted)return
+    const entries=filterForm ? data.entries : data ? [data] : []
+    if(!entries.length){
+      message.textContent=cursor?'Đã hết nhật ký.':'Không có nhật ký phù hợp.'
       return
     }
-    const time=new Date(data.created*1000).toLocaleString('vi-VN',{timeZone:'Asia/Ho_Chi_Minh'})
-    entry.innerHTML=`<strong>${time} · ${data.issues.length} dòng lỗi</strong>`+
-      data.issues.map(([line,...ids])=>`<div class="logrow"><span>Dòng ${line}</span>${bullets(ids)}</div>`).join('')
-    cursor=data.id
-    $('older').hidden=false
+    message.replaceWith(...entries.map(logEntry))
+    cursor=entries.at(-1).id
+    $('older').hidden=filterForm && !data.more
   }catch{
-    entry.textContent='Không tải được nhật ký. Đóng và thử lại.'
-  }finally{loading=false}
+    if(!signal.aborted)message.textContent='Không tải được nhật ký. Vui lòng thử lại.'
+  }
 }
 $('history').onclick=()=>{
   $('log').showModal()
-  if(loading)return
-  cursor=0
-  $('entries').replaceChildren()
-  loadLog()
+  loadLog(true)
 }
-$('older').onclick=loadLog
+$('older').onclick=()=>loadLog()
+if(filterForm){
+  filterForm.onsubmit=e=>{e.preventDefault();loadLog(true)}
+  filterForm.onreset=()=>setTimeout(()=>loadLog(true),0)
+}

@@ -1,10 +1,35 @@
 import {reasons} from '../web/remark-rules.js'
 
-export async function errorLog(request, db, subject) {
+function midnight(value){
+  if(!/^\d{4}-\d{2}-\d{2}$/.test(value))return NaN
+  const utc=Date.parse(value+'T00:00:00Z')
+  if(!Number.isFinite(utc)||new Date(utc).toISOString().slice(0,10)!==value)return NaN
+  return utc/1000-7*3600
+}
+
+export async function errorLog(request, db, actor) {
+  const {subject}=actor
   const reply = (data,status=200) => Response.json(data,{status,headers:{'Cache-Control':'private, no-store'}})
   if(request.method==='GET'){
-    const before = Number(new URL(request.url).searchParams.get('before')) || Number.MAX_SAFE_INTEGER
+    const query=new URL(request.url).searchParams
+    const before=Number(query.get('before')) || Number.MAX_SAFE_INTEGER
     if(!Number.isSafeInteger(before))return reply({},400)
+    if(query.get('scope')==='all'){
+      if(actor.role!=='owner')return reply({},403)
+      const email=(query.get('email')||'').trim().toLowerCase()
+      const start=query.get('from') ? midnight(query.get('from')) : 0
+      const end=query.get('to') ? midnight(query.get('to'))+86400 : Number.MAX_SAFE_INTEGER
+      if(email.length>254 || !(start<end))return reply({},400)
+      const {results}=await db.prepare(`
+        SELECT l.id,l.created,l.issues,
+          CASE WHEN l.subject=? THEN ? ELSE u.email END AS account
+        FROM remark_errors l LEFT JOIN users u ON u.google_sub=l.subject
+        WHERE l.id<? AND l.created>=? AND l.created<?
+          AND (?='' OR instr(lower(account),?)>0)
+        ORDER BY l.id DESC LIMIT 11`)
+        .bind(subject,actor.email,before,start,end,email,email).all()
+      return reply({entries:results.slice(0,10).map(row=>({...row,issues:JSON.parse(row.issues)})),more:results.length>10})
+    }
     const entry=await db.prepare('SELECT id,created,issues FROM remark_errors WHERE subject=? AND id<? ORDER BY id DESC LIMIT 1').bind(subject,before).first()
     return reply(entry ? {...entry, issues:JSON.parse(entry.issues)} : null)
   }

@@ -66,7 +66,7 @@ export default {
       const user = await identity(token, env)
       if (pathname === '/api/admin' && user.role === 'user') return respond({}, 403)
       if (pathname === '/api/remark-errors') {
-        try { return await errorLog(request, env.DB, user.subject) }
+        try { return await errorLog(request, env.DB, user) }
         catch { return respond({},503) }
       }
       return respond({email:user.email,role:user.role}, 200, login ? session(token, 3600) : {})

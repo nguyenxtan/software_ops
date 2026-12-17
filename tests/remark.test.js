@@ -56,12 +56,45 @@ test('log accepts only row numbers and known reasons, separated by account',asyn
     run:()=>db.prepare(sql).run(...args),first:()=>db.prepare(sql).get(...args)
   })})}
   const call=(actor,body)=>errorLog(new Request('https://example.com/api/remark-errors',
-    body?{method:'POST',body:JSON.stringify(body)}:{}),store,actor)
+    body?{method:'POST',body:JSON.stringify(body)}:{}),store,{subject:actor,role:'user'})
   for(const input of [[],[[24]],[[24,'private text']],[[24,'TO','invoice']]]){
     assert.equal((await call('a',input)).status,400)
   }
   assert.equal((await call('a',[[24,'TO']])).status,201)
   assert.equal(await (await call('b')).json(),null)
   assert.deepEqual((await (await call('a')).json()).issues,[[24,'TO']])
+  db.close()
+})
+
+test('owner can filter historical logs by partial email and inclusive Vietnam dates',async()=>{
+  const db=new DatabaseSync(':memory:')
+  for(const file of ['0002-users','0004-remark-errors','0005-log-date']){
+    db.exec(readFileSync('migrations/'+file+'.sql','utf8'))
+  }
+  db.exec("INSERT INTO users(google_sub,email) VALUES ('a','Alice@example.com'),('b','bob@example.com')")
+  const insert=db.prepare("INSERT INTO remark_errors(subject,created,issues) VALUES(?,?,'[[4,\"TO\"]]')")
+  const start=Date.parse('2026-12-17T00:00:00+07:00')/1000
+  for(const offset of [-1,0,86399,86400])insert.run('a',start+offset)
+  insert.run('b',start)
+  insert.run('owner',start)
+  const store={prepare:sql=>({bind:(...args)=>({all:()=>({results:db.prepare(sql).all(...args)})})})}
+  const call=(role,filter='')=>errorLog(new Request('https://example.com/api/remark-errors?scope=all&'+filter),store,
+    {role,subject:'owner',email:'owner@example.com'})
+  for(const role of ['admin','user']){
+    assert.equal((await call(role)).status,403)
+    assert.doesNotMatch(await menuResponse({role}).text(),/id="logFilters"/)
+  }
+  assert.match(await menuResponse({role:'owner'}).text(),/id="logFilters"/)
+  const date='from=2026-12-17&to=2026-12-17'
+  const get=async filter=>(await call('owner',filter)).json()
+  assert.equal((await get(date)).entries.length,4)
+  assert.deepEqual((await get(date+'&email=ALIC')).entries.map(x=>x.id),[3,2])
+  assert.equal((await get('email=owner')).entries.length,1)
+  assert.equal((await call('owner','from=2026-02-30')).status,400)
+  assert.equal((await call('owner','from=2026-12-18&to=2026-12-17')).status,400)
+  for(let i=0;i<10;i++)insert.run('b',start)
+  const first=await get('email=bob')
+  assert.equal(first.more,true)
+  assert.equal((await get('email=bob&before='+first.entries.at(-1).id)).entries.length,1)
   db.close()
 })

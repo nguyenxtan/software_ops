@@ -7,11 +7,17 @@ const example = [
 ]
 const icon = d => `<svg aria-hidden="true" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round"><path d="${d}"/></svg>`
 
-export default `<link rel="stylesheet" href="/remark.css">
+export default owner => `<link rel="stylesheet" href="/remark.css">
 <div class="wrap">
 <div class="bar"><h1>Kiểm tra remark</h1><button id="history">Nhật ký lỗi</button></div>
 <dialog id="log" aria-labelledby="logTitle">
-<div class="bar"><h2 id="logTitle">Nhật ký lỗi của tôi</h2><form method="dialog"><button>Đóng</button></form></div>
+<div class="bar"><h2 id="logTitle">${owner?'Nhật ký lỗi · Tất cả tài khoản':'Nhật ký lỗi của tôi'}</h2><form method="dialog"><button>Đóng</button></form></div>
+${owner ? `<form id="logFilters">
+<label>Email<input type="search" name="email" maxlength="254" placeholder="Tìm theo email"></label>
+<label>Từ ngày<input type="date" name="from"></label>
+<label>Đến ngày<input type="date" name="to"></label>
+<button type="submit">Lọc</button><button type="reset">Xóa lọc</button>
+</form><p>Thời gian theo giờ Việt Nam. Chọn cùng một ngày ở cả hai ô để xem riêng ngày đó.</p>` : ''}
 <p>DDI · Điểm đi　 DDEN · Điểm đến　 BKS · Biển kiểm soát</p>
 <div id="entries" aria-live="polite"></div><button id="older" hidden>Xem cũ hơn</button>
 </dialog>
@@ -25,7 +31,7 @@ export default `<link rel="stylesheet" href="/remark.css">
 </label>
 <button id="check" disabled>Kiểm tra dữ liệu ${icon('M4 12h16m-6-6 6 6-6 6')}</button>
 </div>
-<div class="local">${icon('M12 2 3 6v6q1 6 9 10 8-4 9-10V6zM8 12l3 3 5-6')}Tệp ở lại trình duyệt. Nhật ký chỉ lưu thời gian, số dòng Excel và loại lỗi theo tài khoản.</div>
+<div class="local">${icon('M12 2 3 6v6q1 6 9 10 8-4 9-10V6zM8 12l3 3 5-6')}Tệp ở lại trình duyệt. Nhật ký chỉ lưu thời gian, số dòng Excel và loại lỗi theo tài khoản. Chủ hệ thống có thể xem nhật ký.</div>
 <div id="status" role="status"></div><div id="saved" aria-live="polite"></div>
 </div>
 <div id="results" class="panel" style="display:none">

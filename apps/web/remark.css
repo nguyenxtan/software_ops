@@ -84,3 +84,15 @@ blockquote span[data-label]:before{display:block;content:attr(data-label);positi
 .logrow{display:grid;grid-template-columns:85px 1fr;border-top:1px solid #e1e9ef;margin-top:8px;padding-top:8px}
 .wrap [hidden]{display:none}
 @container(max-width:480px){.logrow{display:block}.wrap #history{padding:6px;font-size:12px}}
+#log:has(#logFilters){width:min(840px,96vw)}
+#logFilters{display:flex;flex-wrap:wrap;gap:10px;align-items:end;margin:20px 0 10px}
+#logFilters label{flex:1;min-width:140px;font-weight:550}
+#logFilters label:first-child{flex:2;min-width:175px}
+#logFilters input{width:100%;display:block;border:1px solid #ccd7df;border-radius:6px;margin-top:4px;font:inherit;padding:7px;color:inherit;background:white;height:38px;min-width:0}
+#logFilters [type=submit]{color:white;background:#007666}
+#log p{font-size:12px}
+#entries{margin:16px 0}
+.logEntry{border-top:1px solid #e1e9ef;padding:12px 0}
+.logEntry summary{font-size:13px;color:#53697b;font-weight:400;overflow-wrap:anywhere}
+.logEntry strong{color:#14374a;margin-right:10px}
+@media(max-width:540px){#logFilters label:first-child{flex-basis:100%}#logFilters label{min-width:115px}.logEntry strong{display:block}}
