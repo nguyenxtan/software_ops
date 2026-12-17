@@ -8,8 +8,6 @@ section{width:min(100%,402px);padding:34px;background:white;border-radius:14px;b
 h1{font-size:27px;letter-spacing:-.9px;line-height:1.2;margin:32px 0 7px}
 p{margin:0;color:#526778;font-size:13px}
 #google,button{margin-top:24px;min-height:40px}
-.note{display:flex;gap:9px;color:#586c7a;font-size:12px;margin-top:26px;border-top:1px solid #e1e9ed;padding-top:18px}
-.note svg{flex:none;color:#007666}
 button{background:#007666;color:white;width:100%;border:0;border-radius:6px;cursor:pointer;font-weight:600}
 @media(max-width:700px){
 main{justify-content:center;align-items:end;padding:26vh 16px 8svh;background-position:32% center}
@@ -33,5 +31,4 @@ button:disabled{opacity:.6;cursor:wait}
 #actions button{width:auto;background:none;color:#007366;margin:0;padding:0}
 #switch{text-align:center;margin-top:16px}
 a{color:#007366;font-weight:650}
-.note{margin-top:18px;padding-top:14px}
 @media(max-width:700px){main{padding:24px 14px;align-items:center}section{padding:22px}input{font-size:16px}}
