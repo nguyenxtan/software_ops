@@ -1,0 +1,7 @@
+# Tiêu chuẩn nghiệm thu đề xuất
+- Bộ thử ban đầu tối thiểu 100 truy vấn được chuyên viên vận hành gán nguồn đúng. Có mã lỗi, từ viết tắt, không dấu, câu tự nhiên, trùng mã, sai phiên bản, thiếu nguồn và truy vấn vượt quyền. Tách bộ chỉnh thuật toán khỏi bộ đánh giá cuối.
+- Trên câu có đáp án, ít nhất 90% tìm thấy nguồn đúng trong 5 kết quả đầu. Mã chính xác duy nhất trong phạm vi phải đứng đầu 100%. Không rò rỉ dữ liệu trong toàn bộ ca kiểm thử. Mọi trích dẫn phải mở đúng đoạn với quyền hợp lệ. Không có nguồn phải trả đúng trạng thái.
+- Mục tiêu 95% yêu cầu tìm kiếm dưới 1 giây, chưa tính sinh câu trả lời AI. Ghi rõ số tài liệu, số người đồng thời, kích thước truy vấn và vị trí đo trước khi nghiệm thu. Đây là mục tiêu, chưa phải kết quả thực đo.
+- Mỗi thay đổi phải qua kiểm tra định dạng, kiểu dữ liệu, kiểm thử nghiệp vụ, hợp đồng, quyền, hồi quy tìm kiếm và dựng ứng dụng. Thử lỗi hàng đợi, thu hồi khi chỉ mục cũ còn tồn tại, mất dịch vụ AI và quay lại phiên bản trước.
+- Theo dõi thời gian phản hồi, tỷ lệ thiếu nguồn, lỗi nhập liệu và độ trễ lập chỉ mục. Ghi thao tác xuất bản, thu hồi, thay đổi quyền với danh tính và thời gian. Mặc định không lưu truy vấn thô, tệp hoặc bí mật xác thực.
+- Trước khi chạy thật cần có người phụ trách, hướng dẫn xử lý sự cố, thời hạn lưu, lịch sao lưu, mục tiêu mất dữ liệu và thời gian khôi phục được duyệt. Diễn tập phục hồi tệp, phiên bản, quyền và dựng lại chỉ mục.
