@@ -16,3 +16,22 @@ main{justify-content:center;align-items:end;padding:26vh 16px 8svh;background-po
 section{padding:25px 22px}
 h1{margin-top:22px}
 }
+section{padding:28px 32px}
+h1{margin-top:20px;font-size:25px}
+#google{margin-top:18px}
+.divider{display:flex;gap:12px;align-items:center;color:#667887;font-size:12px;margin:17px 0}
+.divider:before,.divider:after{content:'';height:1px;background:#dce5ec;flex:1}
+label{display:block;font-weight:600;font-size:13px;margin:12px 0 5px}
+input{width:100%;font:inherit;padding:9px 12px;border:1px solid #bdcbd5;border-radius:6px;color:inherit}
+input:read-only{background:#f4f7f9}
+:focus-visible{outline:2px solid #007666;outline-offset:2px}
+#code{letter-spacing:3px}
+#notice:not(:empty){margin-top:10px;font-size:12px}
+button{margin-top:14px}
+button:disabled{opacity:.6;cursor:wait}
+#actions:not([hidden]){display:flex;justify-content:space-between}
+#actions button{width:auto;background:none;color:#007366;margin:0;padding:0}
+#switch{text-align:center;margin-top:16px}
+a{color:#007366;font-weight:650}
+.note{margin-top:18px;padding-top:14px}
+@media(max-width:700px){main{padding:24px 14px;align-items:center}section{padding:22px}input{font-size:16px}}

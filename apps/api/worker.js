@@ -1,3 +1,4 @@
+import {emailAuth,emailIdentity,revoke} from './email.js'
 import {errorLog} from './error-log.js'
 import { resolveRole, users } from './users.js'
 import { feedback } from './feedback.js'
@@ -21,11 +22,19 @@ export async function identity(token, env, verifier = keys) {
   if (payload.email_verified !== true || typeof payload.email !== 'string' || !payload.email) throw Error()
   if (typeof payload.sub !== 'string' || !payload.sub) throw Error()
   const email = payload.email
+  if (payload.sub.startsWith('mail:')) throw Error()
+  if (email !== env.ADMIN_EMAIL && (email.endsWith('@gmail.com') || payload.hd)) {
+    await env.DB.prepare(`UPDATE users SET google_sub=?,email=? WHERE email=? COLLATE NOCASE
+      AND google_sub LIKE 'mail:%' AND NOT EXISTS(SELECT 1 FROM users WHERE google_sub=?)`)
+      .bind(payload.sub,email,email,payload.sub).run()
+  }
   const role = email === env.ADMIN_EMAIL ? 'owner' : await resolveRole(env.DB, payload.sub, email)
   return { email, role, subject: payload.sub }
 }
 
 const readToken = request => request.headers.get('Cookie')?.match(/(?:^|;\s*)__Host-snpops=([^;]+)/)?.[1]
+
+const currentUser = (token,env) => token?.startsWith('mail:') ? emailIdentity(token,env) : identity(token,env)
 
 export default {
   async fetch(request, env) {
@@ -36,10 +45,15 @@ export default {
     const session = (value, age) => ({
       'Set-Cookie': cookie + '=' + value + '; Secure; HttpOnly; SameSite=Lax; Path=/; Max-Age=' + age
     })
+    if(post && ['/api/email/send','/api/email/verify'].includes(pathname)){
+      try { return await emailAuth(request,env,session,pathname.endsWith('/verify')) }
+      catch { return respond({},503) }
+    }
+    if(post && ['/menu','/api/logout'].includes(pathname))await revoke(readToken(request),env.DB)
     if (['/menu', '/feedback', '/users', '/logs'].includes(pathname)) {
       const headers = { 'Cache-Control': 'private, no-store', Location: '/' }
       if (post && pathname === '/menu') return new Response(null, { status: 303, headers: { ...headers, ...session('', 0) } })
-      const user = await identity(readToken(request), env).catch(() => null)
+      const user = await currentUser(readToken(request), env).catch(() => null)
       if (user && pathname === '/users') {
         try {
           return await users(request, user, env.DB)
@@ -64,7 +78,7 @@ export default {
       const token = login ? await request.text() :
         readToken(request)
       if (!token || token.length > 3900) return respond({}, 401)
-      const user = await identity(token, env)
+      const user = await (login ? identity(token,env) : currentUser(token,env))
       if (pathname === '/api/admin' && user.role === 'user') return respond({}, 403)
       if (pathname === '/api/remark-errors') {
         try { return await errorLog(request, env.DB, user) }

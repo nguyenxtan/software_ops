@@ -73,7 +73,7 @@ export async function users(request, actor, db) {
       <h2>Thêm bằng email</h2>
       <form class="lookup" method="post" action="/users">
         <input type="hidden" name="action" value="add">
-        <input type="email" required name="email" maxlength="254" placeholder="Email tài khoản Google" aria-label="Email tài khoản Google">
+        <input type="email" required name="email" maxlength="254" placeholder="Địa chỉ email" aria-label="Địa chỉ email">
         <select name="role" aria-label="Vai trò ban đầu"><option value="user">Người dùng</option><option value="admin">Admin</option></select>
         <button>Thêm người dùng</button>
       </form>

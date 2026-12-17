@@ -15,3 +15,7 @@ database_id = "37d8e9fb-a15c-4d28-9e66-07d1d3626f93"
 
 [build]
 command = "npm run assets"
+
+[[send_email]]
+name = "EMAIL"
+allowed_sender_addresses = ["no-reply@auth.snpops.app"]
