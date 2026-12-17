@@ -30,15 +30,8 @@ export function highlight(raw,ids){
   const afterTo=to ? to.index+to[0].length : 0
   const separators=[...route.slice(afterFrom).matchAll(/\s+[-–—→]\s+/gu)]
   const split=separators.length===1 ? afterFrom+separators[0].index+1 : null
-  const originEnd=to?.index ?? split ?? route.length
-  const prefix=route.slice(0,originEnd).trimEnd()
-  // An address boundary without a keyword is only a hint, never an edit.
-  const place=/(?:^|\s)(?:cảng|kho|bãi|icd|depot|nhà máy|kcn|khu công nghiệp|sân bay|bến|trung tâm)(?=\s|$)/iu.exec(prefix)
-  const start=place ? place.index+place[0].length-place[0].trimStart().length : null
-  if(start!==null)add('FROM',start,prefix.length,'thiếu “từ”')
-  else add('FROM',prefix.length,prefix.length,'thiếu “từ”')
-  if(split!==null)add('TO',split,route.length,'thiếu “đến”')
-  else add('TO',route.length,route.length,'thiếu “đến”')
+  // Mark only where the syntax pins an exact position; otherwise the badge alone reports it.
+  if(split!==null)add('TO',split,split,'thiếu “đến”')
   add('ORIGIN',afterFrom,afterFrom,'thiếu điểm đi')
   add('DESTINATION',afterTo,afterTo,'thiếu điểm đến')
   if(from && to)add('ORDER',to.index,afterFrom,'sai thứ tự')
@@ -50,8 +43,8 @@ export function highlight(raw,ids){
   }
   if(plate){
     const end=stop+plate[0].length
-    add('EMPTY',stop,end,'trống')
-    add('LENGTH',stop,end,'quá 50 ký tự')
+    add('EMPTY',end-1,end-1,'trống')
+    add('LENGTH',end-1,end-1,'quá 50 ký tự')
     add('TRAILING',end,text.length,'nội dung thừa')
   }else{
     add('PLATE',text.length,text.length,'thiếu / sai BKS')
