@@ -100,4 +100,4 @@ blockquote span[data-label]:before{display:block;content:attr(data-label);positi
 .category{display:block;font-size:12px;color:#007666;margin-bottom:4px}
 .logEntry summary{display:list-item}
 .annotated{line-height:1.65}
-.annotated .ok,.excerpt .ok{background:#e3f4ea;color:#14532d;border-radius:2px;box-decoration-break:clone;-webkit-box-decoration-break:clone}
+.annotated .ok,.excerpt .ok{background:#ffedcb;color:#613d0a;border-radius:2px;box-decoration-break:clone;-webkit-box-decoration-break:clone}
