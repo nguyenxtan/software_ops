@@ -36,7 +36,7 @@ export default {
     const session = (value, age) => ({
       'Set-Cookie': cookie + '=' + value + '; Secure; HttpOnly; SameSite=Lax; Path=/; Max-Age=' + age
     })
-    if (['/menu', '/feedback', '/users'].includes(pathname)) {
+    if (['/menu', '/feedback', '/users', '/logs'].includes(pathname)) {
       const headers = { 'Cache-Control': 'private, no-store', Location: '/' }
       if (post && pathname === '/menu') return new Response(null, { status: 303, headers: { ...headers, ...session('', 0) } })
       const user = await identity(readToken(request), env).catch(() => null)
@@ -54,6 +54,7 @@ export default {
           return new Response('Không thể xử lý góp ý. Vui lòng thử lại.', { status: 503 })
         }
       }
+      if (pathname === '/logs') return menuResponse(user, 'logs')
       return menuResponse(user, new URL(request.url).searchParams.get("view"))
     }
     if (post && pathname === '/api/logout') return respond({}, 200, session('', 0))

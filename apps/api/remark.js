@@ -7,20 +7,9 @@ const example = [
 ]
 const icon = d => `<svg aria-hidden="true" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round"><path d="${d}"/></svg>`
 
-export default owner => `<link rel="stylesheet" href="/remark.css">
+export default `<link rel="stylesheet" href="/remark.css">
 <div class="wrap">
-<div class="bar"><h1>Kiểm tra remark</h1><button id="history">Nhật ký lỗi</button></div>
-<dialog id="log" aria-labelledby="logTitle">
-<div class="bar"><h2 id="logTitle">${owner?'Nhật ký lỗi · Tất cả tài khoản':'Nhật ký lỗi của tôi'}</h2><form method="dialog"><button>Đóng</button></form></div>
-${owner ? `<form id="logFilters">
-<label>Email<input type="search" name="email" maxlength="254" placeholder="Tìm theo email"></label>
-<label>Từ ngày<input type="date" name="from"></label>
-<label>Đến ngày<input type="date" name="to"></label>
-<button type="submit">Lọc</button><button type="reset">Xóa lọc</button>
-</form><p>Thời gian theo giờ Việt Nam. Chọn cùng một ngày ở cả hai ô để xem riêng ngày đó.</p>` : ''}
-<p>DDI · Điểm đi　 DDEN · Điểm đến　 BKS · Biển kiểm soát</p>
-<div id="entries" aria-live="polite"></div><button id="older" hidden>Xem cũ hơn</button>
-</dialog>
+<h1>Kiểm tra remark</h1>
 <p>Đối chiếu cột <code>REMARK_TEXT</code> trên trang tính đầu tiên và xuất báo cáo các dòng lỗi.</p>
 <div class="panel upload">
 <div class="bar">

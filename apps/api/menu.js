@@ -1,14 +1,16 @@
+import {logPage} from './log-page.js'
 import remark from './remark.js'
 const invoice = ['remark','Kiểm tra remark','Kiểm tra REMARK_TEXT trong Excel và xuất các dòng lỗi.','M5 2h10l5 5v15H5zM9 14l3 3 5-6']
 const access = ['access', 'Phân quyền', 'Quản lý quyền truy cập của từng tài khoản.', 'M12 2 3 6v6q1 6 9 10 8-4 9-10V6zM8 12l3 3 5-6']
 const icon = path => `<svg aria-hidden="true" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="${path}"/></svg>`
-const href = id => id === 'access' ? '/users' : id === 'feedback' ? '/feedback' : '/menu?view=' + id
+const href = id => id === 'logs' ? '/logs' : id === 'access' ? '/users' : id === 'feedback' ? '/feedback' : '/menu?view=' + id
 
 export default function menu(role, content, view) {
   const owner = role === 'owner'
   const admin = owner || role === 'admin'
   const feedback = ['feedback',owner ? 'Hộp thư góp ý' : 'Góp ý','','M3 4h18v13H9l-6 4zM8 9h8m-8 4h5']
-  const current = owner && view === 'access' ? access : content ? feedback : invoice
+  const logs = ['logs',owner?'Nhật ký lỗi':'Nhật ký lỗi của tôi','','M5 3h14v18H5zM8 8h8M8 12h8M8 16h5']
+  const current = view === 'logs' ? logs : owner && view === 'access' ? access : content ? feedback : invoice
   const link = ([id,title,,path]) => `<a href="${href(id)}" ${id === current[0] ? 'aria-current="page"' : ''}>${icon(path)}${title}</a>`
   return `<!doctype html>
 <html lang="vi">
@@ -19,14 +21,14 @@ export default function menu(role, content, view) {
 <aside id="sidebar">
   <div class="brand">${icon('M2 7 12 2 22 7 12 12zM2 12l10 5 10-5M2 17l10 5 10-5')}Snpops<span>.app</span><button class="mobile" aria-label="Đóng menu" onclick="toggle(false)">×</button></div>
   <nav><small>Hoá đơn điện tử</small>${link(invoice)}
-  ${owner ? '<small>QUẢN TRỊ</small>' + link(access) : ''}
+  ${owner ? '<small>QUẢN TRỊ</small>' + link(access) + link(logs) : '<small>Cá nhân</small>' + link(logs)}
   <small>PHẢN HỒI</small>${link(feedback)}</nav>
   <form method="post" action="/menu"><button>${icon('M10 3H3v18h7M8 12h13l-5-5m5 5-5 5')}Đăng xuất</button></form>
 </aside>
 <button class="shade" aria-label="Đóng" onclick="toggle(false)"></button>
 <header><button id="openNav" class="mobile" aria-label="Mở menu" aria-controls="sidebar" aria-expanded="false" onclick="toggle(true)">☰</button>
-<b data-group="${current === invoice ? 'Hoá đơn điện tử' : current === access ? 'Quản trị' : 'Phản hồi'}">${current[1]}</b><div class="role">${owner ? 'Chủ hệ thống' : admin ? 'Admin' : 'Người dùng'}${icon('M16 8a4 4 0 1 1-8 0 4 4 0 0 1 8 0M4 21a8 7 0 0 1 16 0')}</div></header>
-<main>${content || remark(owner)}</main>
+<b data-group="${current === logs ? (owner ? 'Quản trị' : 'Cá nhân') : current === invoice ? 'Hoá đơn điện tử' : current === access ? 'Quản trị' : 'Phản hồi'}">${current[1]}</b><div class="role">${owner ? 'Chủ hệ thống' : admin ? 'Admin' : 'Người dùng'}${icon('M16 8a4 4 0 1 1-8 0 4 4 0 0 1 8 0M4 21a8 7 0 0 1 16 0')}</div></header>
+<main>${current === logs ? logPage(owner) : content || remark}</main>
 <script>
 function toggle(open) {
   document.body.classList.toggle('shown',open)

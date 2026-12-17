@@ -20,3 +20,5 @@ Khôi phục trong môi trường cách ly. Kiểm tra mã toàn vẹn tệp, ph
 ## Mất kết nối nội bộ
 
 Nếu sau này có bộ thu thập được phê duyệt, theo dõi tín hiệu định kỳ từ một nơi độc lập. Khi mất tín hiệu, hiển thị thời điểm dữ liệu cuối, cảnh báo người trực và phân biệt máy tắt, mất VPN, hết quyền hoặc tác vụ dừng. Không bỏ qua VPN để khôi phục kết nối.
+
+Trang /logs phân loại nhật ký theo menu phát sinh lỗi. Owner truy cập qua Quản trị, lọc theo menu, email và khoảng ngày. Admin và User truy cập qua Cá nhân, chỉ lọc nhật ký của mình theo menu và khoảng ngày.

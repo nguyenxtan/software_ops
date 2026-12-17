@@ -1,3 +1,4 @@
+import {categories} from './log-page.js'
 import {reasons} from '../web/remark-rules.js'
 
 function midnight(value){
@@ -14,21 +15,25 @@ export async function errorLog(request, db, actor) {
     const query=new URL(request.url).searchParams
     const before=Number(query.get('before')) || Number.MAX_SAFE_INTEGER
     if(!Number.isSafeInteger(before))return reply({},400)
-    if(query.get('scope')==='all'){
-      if(actor.role!=='owner')return reply({},403)
+    const all=query.get('scope')==='all'
+    if(all || query.get('scope')==='mine'){
+      if(all && actor.role!=='owner')return reply({},403)
+      const menu=query.get('menu')||''
+      if(menu && !Object.hasOwn(categories,menu))return reply({},400)
       const email=(query.get('email')||'').trim().toLowerCase()
       const start=query.get('from') ? midnight(query.get('from')) : 0
       const end=query.get('to') ? midnight(query.get('to'))+86400 : Number.MAX_SAFE_INTEGER
       if(email.length>254 || !(start<end))return reply({},400)
       const {results}=await db.prepare(`
-        SELECT l.id,l.created,l.issues,
+        SELECT l.id,l.created,l.issues,l.menu,
           CASE WHEN l.subject=? THEN ? ELSE u.email END AS account
         FROM remark_errors l LEFT JOIN users u ON u.google_sub=l.subject
         WHERE l.id<? AND l.created>=? AND l.created<?
+          AND (?=1 OR l.subject=?) AND (?='' OR l.menu=?)
           AND (?='' OR instr(lower(account),?)>0)
         ORDER BY l.id DESC LIMIT 11`)
-        .bind(subject,actor.email,before,start,end,email,email).all()
-      return reply({entries:results.slice(0,10).map(row=>({...row,issues:JSON.parse(row.issues)})),more:results.length>10})
+        .bind(subject,actor.email,before,start,end,all?1:0,subject,menu,menu,email,email).all()
+      return reply({entries:results.slice(0,10).map(row=>({...row,category:categories[row.menu] || row.menu,issues:JSON.parse(row.issues)})),more:results.length>10})
     }
     const entry=await db.prepare('SELECT id,created,issues FROM remark_errors WHERE subject=? AND id<? ORDER BY id DESC LIMIT 1').bind(subject,before).first()
     return reply(entry ? {...entry, issues:JSON.parse(entry.issues)} : null)
@@ -43,6 +48,6 @@ export async function errorLog(request, db, actor) {
     if(!Number.isInteger(line)||line<2||line>1048576||
        !ids.every(id=>typeof id==='string' && Object.hasOwn(reasons,id)))return reply({},400)
   }
-  await db.prepare('INSERT INTO remark_errors(subject,issues) VALUES(?,?)').bind(subject,JSON.stringify(rows)).run()
+  await db.prepare('INSERT INTO remark_errors(subject,issues,menu) VALUES(?,?,?)').bind(subject,JSON.stringify(rows),'remark').run()
   return reply({saved:rows.length},201)
 }

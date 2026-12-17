@@ -78,17 +78,14 @@ blockquote span[data-label]:before{display:block;content:attr(data-label);positi
 .issues li+li{margin-top:4px}
 .issues li::marker,.issues b{color:#a53738}
 .issues b{font:650 11px ui-monospace,monospace;background:#fff1ef;border-radius:4px;padding:1px 4px}
-#log{border:none;border-radius:12px;color:inherit;width:min(640px,94vw);max-height:82svh;padding:20px}
-#log::backdrop{background:#091d3380}
-#log section{padding:12px}
 .logrow{display:grid;grid-template-columns:85px 1fr;border-top:1px solid #e1e9ef;margin-top:8px;padding-top:8px}
 .wrap [hidden]{display:none}
-@container(max-width:480px){.logrow{display:block}.wrap #history{padding:6px;font-size:12px}}
-#log:has(#logFilters){width:min(840px,96vw)}
-#logFilters{display:flex;flex-wrap:wrap;gap:10px;align-items:end;margin:20px 0 10px}
+@container(max-width:480px){.logrow{display:block}}
+
+#logFilters{display:flex;flex-wrap:wrap;gap:10px;align-items:end;margin:0 0 10px}
 #logFilters label{flex:1;min-width:140px;font-weight:550}
-#logFilters label:first-child{flex:2;min-width:175px}
-#logFilters input{width:100%;display:block;border:1px solid #ccd7df;border-radius:6px;margin-top:4px;font:inherit;padding:7px;color:inherit;background:white;height:38px;min-width:0}
+#logFilters label:first-child{flex:2;min-width:min(280px,100%)}
+#logFilters input,#logFilters select{width:100%;display:block;border:1px solid #ccd7df;border-radius:6px;margin-top:4px;font:inherit;padding:7px;color:inherit;background:white;height:38px;min-width:0}
 #logFilters [type=submit]{color:white;background:#007666}
 #log p{font-size:12px}
 #entries{margin:16px 0}
@@ -96,3 +93,9 @@ blockquote span[data-label]:before{display:block;content:attr(data-label);positi
 .logEntry summary{font-size:13px;color:#53697b;font-weight:400;overflow-wrap:anywhere}
 .logEntry strong{color:#14374a;margin-right:10px}
 @media(max-width:540px){#logFilters label:first-child{flex-basis:100%}#logFilters label{min-width:115px}.logEntry strong{display:block}}
+
+#logFilters label{max-width:100%}
+#logFilters button{height:38px}
+#entries p{padding:18px 0}
+.category{display:block;font-size:12px;color:#007666;margin-bottom:4px}
+.logEntry summary{display:list-item}

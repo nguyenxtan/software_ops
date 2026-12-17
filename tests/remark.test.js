@@ -52,6 +52,7 @@ test('group multiple reasons into three bullets and detect empty departure',()=>
 test('log accepts only row numbers and known reasons, separated by account',async()=>{
   const db=new DatabaseSync(':memory:')
   db.exec(readFileSync('migrations/0004-remark-errors.sql','utf8'))
+  db.exec(readFileSync('migrations/0006-log-menu.sql','utf8'))
   const store={prepare:sql=>({bind:(...args)=>({
     run:()=>db.prepare(sql).run(...args),first:()=>db.prepare(sql).get(...args)
   })})}
@@ -68,7 +69,7 @@ test('log accepts only row numbers and known reasons, separated by account',asyn
 
 test('owner can filter historical logs by partial email and inclusive Vietnam dates',async()=>{
   const db=new DatabaseSync(':memory:')
-  for(const file of ['0002-users','0004-remark-errors','0005-log-date']){
+  for(const file of ['0002-users','0004-remark-errors','0005-log-date','0006-log-menu']){
     db.exec(readFileSync('migrations/'+file+'.sql','utf8'))
   }
   db.exec("INSERT INTO users(google_sub,email) VALUES ('a','Alice@example.com'),('b','bob@example.com')")
@@ -84,7 +85,8 @@ test('owner can filter historical logs by partial email and inclusive Vietnam da
     assert.equal((await call(role)).status,403)
     assert.doesNotMatch(await menuResponse({role}).text(),/id="logFilters"/)
   }
-  assert.match(await menuResponse({role:'owner'}).text(),/id="logFilters"/)
+  assert.doesNotMatch(await menuResponse({role:'owner'}).text(),/id="logFilters"/)
+  assert.match(await menuResponse({role:'owner'},'logs').text(),/id="logFilters"/)
   const date='from=2026-12-17&to=2026-12-17'
   const get=async filter=>(await call('owner',filter)).json()
   assert.equal((await get(date)).entries.length,4)
@@ -96,5 +98,30 @@ test('owner can filter historical logs by partial email and inclusive Vietnam da
   const first=await get('email=bob')
   assert.equal(first.more,true)
   assert.equal((await get('email=bob&before='+first.entries.at(-1).id)).entries.length,1)
+  db.close()
+})
+
+test('log menu migration preserves historical entries and limits personal views',async()=>{
+  const db=new DatabaseSync(':memory:')
+  for(const file of ['0002-users','0004-remark-errors']){
+    db.exec(readFileSync('migrations/'+file+'.sql','utf8'))
+  }
+  db.exec(`INSERT INTO users(google_sub,email) VALUES('a','a@example.com'),('b','b@example.com');
+    INSERT INTO remark_errors(subject,issues) VALUES('a','[[4,"TO"]]'),('b','[[5,"FROM"]]')`)
+  db.exec(readFileSync('migrations/0006-log-menu.sql','utf8'))
+  const store={prepare:sql=>({bind:(...args)=>({all:()=>({results:db.prepare(sql).all(...args)})})})}
+  for(const role of ['user','admin','owner']){
+    const owner=role==='owner'
+    const html=await menuResponse({role},'logs').text()
+    assert.equal(html.includes('name="email"'),owner)
+    assert.match(html,/name="menu"/)
+    assert.doesNotMatch(html,/id="file"/)
+    const call=menu=>errorLog(new Request('https://example.com/api/remark-errors?scope='+(owner?'all':'mine')+'&menu='+menu),store,{role,subject:'a',email:'a@example.com'})
+    const {entries}=await (await call('remark')).json()
+    assert.equal(entries.length,owner?2:1)
+    assert.equal(entries.at(-1).account,'a@example.com')
+    assert.equal(entries[0].category,'Hoá đơn điện tử / Kiểm tra remark')
+    assert.equal((await call('unknown')).status,400)
+  }
   db.close()
 })
