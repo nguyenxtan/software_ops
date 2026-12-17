@@ -125,3 +125,21 @@ test('log menu migration preserves historical entries and limits personal views'
   }
   db.close()
 })
+
+import {highlight} from '../apps/web/remark-highlight.js'
+test('inline hints preserve source text and cover multiple errors',()=>{
+  for(const [text,hints] of [
+    ['Cước vận chuyển từ Cảng A - kho B (Biển kiểm soát: TEST)',['thiếu “đến”','- kho B']],
+    ['Vận chuyển Cảng A đến B (Biển kiểm soát: TEST)'.normalize('NFD'),['thiếu “từ”']],
+    ['Vận chuyển Cảng A - kho B (Biển kiểm soát: )',['thiếu “từ”','thiếu “đến”','trống']],
+    ['Vận chuyển A B',['thiếu “từ”','thiếu “đến”','thiếu / sai BKS']],
+    ['Vận chuyển từ đến B Bill (Biển kiểm soát: TEST) xyz',['thiếu điểm đi','>Bill</mark>','nội dung thừa']],
+    ['Vận chuyển đến B từ A (Biển kiểm soát: TEST)',['sai thứ tự']],
+    ['Vận chuyển từ A đến (Biển kiểm soát: TEST)',['thiếu điểm đến']]
+  ]){
+    const html=highlight(text,validate(text))
+    assert.equal(html.replace(/<[^>]+>/g,''),text)
+    for(const hint of hints)assert.ok(html.includes(hint),hint)
+  }
+  assert.doesNotMatch(highlight('Vận chuyển Cảng <img> đến B',['FROM']),/<img>/)
+})

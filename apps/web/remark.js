@@ -1,3 +1,4 @@
+import {highlight} from './remark-highlight.js'
 import {esc,bullets} from './issue-list.js'
 import { norm, validate, groups } from './remark-rules.js'
 import { checkSize } from './remark-size.js'
@@ -112,7 +113,7 @@ function renderRows(view,index=0){
  document.querySelector('.tablebox').scrollTop=0
  $('body').innerHTML=rows.map(x=>`<tr><td><b>${x.excelRow}</b></td>
  <td>${esc(x.invoice)}<div class="gid">${esc(x.remark)}</div></td>
- <td><div class="excerpt">${esc(x.text)}</div></td>
+ <td><div class="${x.errors.length ? 'annotated' : 'excerpt'}">${highlight(x.text,x.errors)}</div></td>
  <td>${x.errors.length ? bullets(x.errors) : '<span class="good">Hợp lệ</span>'}</td></tr>`).join('') ||
  '<tr><td colspan="4">Không có dòng nào trong nhóm này.</td></tr>'
  for(const cell of document.querySelectorAll('.excerpt')){
