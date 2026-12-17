@@ -45,7 +45,9 @@ export default `<link rel="stylesheet" href="/remark.css">
 <li>Chỉ kiểm tra remark chứa “vận chuyển”, bao gồm <strong>Phí vận chuyển</strong> và <strong>Cước vận chuyển</strong>.</li>
 <li>Phải có đủ hai từ “<strong>từ</strong>” và “<strong>đến</strong>”, theo đúng thứ tự và có địa chỉ điểm đi, điểm đến.</li>
 <li>Sau chữ “<strong>đến</strong>” chỉ ghi địa chỉ điểm đến. Không thêm Bill, Booking, Cont, Container, Invoice, INV, B/L…</li>
-<li>Đặt <strong>(Biển kiểm soát: ...)</strong> ở cuối remark. Biển số không được để trống và dài tối đa 50 ký tự.</li>
+<li>Địa chỉ điểm đi (sau “từ”) và điểm đến (sau “đến”) mỗi phần <strong>tối đa 255 ký tự</strong>.</li>
+<li>Đặt <strong>(Biển kiểm soát: ...)</strong> ở cuối remark, đúng một lần. Viết đúng nhãn <code>Biển kiểm soát: </code> — chữ B hoa, không cách trước dấu hai chấm, đúng một dấu cách thường sau dấu hai chấm. Biển số không được để trống và dài <strong>tối đa 50 ký tự</strong>.</li>
+<li>Không chứa <strong>ký tự ẩn hoặc ký tự lạ</strong>: khoảng trắng đặc biệt (NBSP), ký tự zero-width, tab, xuống dòng, chữ có dấu dạng tổ hợp, ký tự lỗi �. Thường gặp khi copy từ web, PDF hoặc Zalo.</li>
 </ol></details>
 </div>
 </div>

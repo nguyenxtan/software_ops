@@ -163,3 +163,22 @@ test('data tools render in menu and log only tool failures',async()=>{
   assert.equal((await post('bogus',[[1,'JSON_INVALID']])).status,400)
   assert.equal(db.prepare("SELECT menu FROM remark_errors").get().menu,'tools-xml')
 })
+
+test('new remark rules: hidden chars, label syntax, length limits',()=>{
+  const ok='Cước vận chuyển cont A từ Cảng Lạch Huyện đến kho bãi ICD Tân Cảng (Biển kiểm soát: 15H12218)'
+  assert.deepEqual(validate(ok),[])
+  assert.ok(validate(ok.replace('soát: ','soát:\u00a0')).includes('HIDDEN'))
+  assert.ok(validate(ok.replace('Cảng','Cả\u200bng')).includes('HIDDEN'))
+  assert.ok(validate(ok.normalize('NFD')).includes('COMBINING'))
+  assert.ok(validate(ok.replace('Cảng','C\ufffdng')).includes('STRANGE'))
+  for(const bad of [ok.replace('Biển','biển'),ok.replace('soát: ','soát:'),ok.replace('soát: ','soát :  ')])assert.ok(validate(bad).includes('PLATE_LABEL'),bad)
+  assert.ok(validate(ok+' (Biển kiểm soát: X)').includes('PLATE_MULTI'))
+  assert.ok(validate(ok.replace('15H12218','1'.repeat(51))).includes('LENGTH'))
+  assert.deepEqual(validate(ok.replace('15H12218','1'.repeat(50))),[])
+  assert.ok(validate(ok.replace('kho bãi ICD Tân Cảng','x'.repeat(256))).includes('DEST_LONG'))
+  assert.ok(validate(ok.replace('Cảng Lạch Huyện','y'.repeat(256))).includes('ORIGIN_LONG'))
+  const nb=ok.replace('Lạch','La\u00a0ch')
+  const html=highlight(nb,validate(nb))
+  assert.match(html,/data-code="U\+00A0"/)
+  assert.equal(html.replace(/<[^>]+>/g,''),nb)
+})

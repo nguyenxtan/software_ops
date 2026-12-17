@@ -20,7 +20,7 @@ function dayLabel(d){
 function chips(issues){
   const count={}
   for(const [,...ids] of issues)for(const code of new Set(ids.map(id=>reasons[id]?.[0]).filter(Boolean)))count[code]=(count[code]||0)+1
-  return ['DDI','DDEN','BKS','TOOL'].filter(c=>count[c]).map(c=>`<span class="chip" title="${count[c]} dòng lỗi ${c}">${c} <b>${count[c]}</b></span>`).join('')
+  return ['DDI','DDEN','BKS','KTL','TOOL'].filter(c=>count[c]).map(c=>`<span class="chip" title="${count[c]} dòng lỗi ${c}">${c} <b>${count[c]}</b></span>`).join('')
 }
 function logEntry(data){
   const nodes=[]
