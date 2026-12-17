@@ -1,3 +1,4 @@
+import {errorLog} from './error-log.js'
 import { resolveRole, users } from './users.js'
 import { feedback } from './feedback.js'
 import menu from './menu.js'
@@ -21,7 +22,7 @@ export async function identity(token, env, verifier = keys) {
   if (typeof payload.sub !== 'string' || !payload.sub) throw Error()
   const email = payload.email
   const role = email === env.ADMIN_EMAIL ? 'owner' : await resolveRole(env.DB, payload.sub, email)
-  return { email, role }
+  return { email, role, subject: payload.sub }
 }
 
 const readToken = request => request.headers.get('Cookie')?.match(/(?:^|;\s*)__Host-snpops=([^;]+)/)?.[1]
@@ -57,14 +58,18 @@ export default {
     }
     if (post && pathname === '/api/logout') return respond({}, 200, session('', 0))
     const login = post && pathname === '/api/login'
-    if (!login && !['/api/me', '/api/admin'].includes(pathname)) return respond({}, 404)
+    if (!login && !['/api/me', '/api/admin', '/api/remark-errors'].includes(pathname)) return respond({}, 404)
     try {
       const token = login ? await request.text() :
         readToken(request)
       if (!token || token.length > 3900) return respond({}, 401)
       const user = await identity(token, env)
       if (pathname === '/api/admin' && user.role === 'user') return respond({}, 403)
-      return respond(user, 200, login ? session(token, 3600) : {})
+      if (pathname === '/api/remark-errors') {
+        try { return await errorLog(request, env.DB, user.subject) }
+        catch { return respond({},503) }
+      }
+      return respond({email:user.email,role:user.role}, 200, login ? session(token, 3600) : {})
     } catch {
       return respond({}, 401)
     }

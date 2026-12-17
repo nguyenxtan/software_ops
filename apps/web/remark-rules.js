@@ -1,31 +1,53 @@
+// Stable reason keys are persisted. Only the three group codes are displayed.
+export const reasons = {
+  FROM:['DDI','Thiếu chữ “từ” để xác định điểm đi'],
+  ORIGIN:['DDI','Thiếu địa chỉ điểm đi sau chữ “từ”'],
+  ORDER:['DDI','Chữ “từ” phải đứng trước “đến”'],
+  TO:['DDEN','Thiếu chữ “đến” để xác định điểm đến'],
+  DESTINATION:['DDEN','Thiếu địa chỉ điểm đến sau chữ “đến”'],
+  FORBIDDEN:['DDEN','Chỉ ghi địa chỉ sau “đến”, bỏ thông tin chứng từ hoặc container'],
+  PLATE:['BKS','Thiếu hoặc sai định dạng (Biển kiểm soát: ...)'],
+  EMPTY:['BKS','Biển kiểm soát đang để trống'],
+  LENGTH:['BKS','Biển kiểm soát vượt quá 50 ký tự'],
+  TRAILING:['BKS','Biển kiểm soát phải nằm cuối remark']
+}
+export function groups(ids){
+  return ['DDI','DDEN','BKS'].flatMap(code=>{
+    const messages=ids.filter(id=>reasons[id][0]===code).map(id=>reasons[id][1])
+    return messages.length ? [[code,messages.join('; ')]] : []
+  })
+}
 export function norm(s){return String(s??'').normalize('NFC').toLocaleLowerCase('vi-VN').replace(/\s+/g,' ').trim();}
 export function validate(text){
  const original=String(text??'').normalize('NFC').replace(/\s+/g,' ').trim();
  const t=norm(original), errors=[];
  const fromMatches=[...t.matchAll(/(^|\W)từ(?=\W|$)/giu)];
  const toMatches=[...t.matchAll(/(^|\W)đến(?=\W|$)/giu)];
- if(!fromMatches.length) errors.push('REMARK.FROM · Thiếu từ “từ” để xác định điểm đi');
- if(!toMatches.length) errors.push('REMARK.TO · Thiếu từ “đến” để xác định điểm đến');
+ if(!fromMatches.length) errors.push('FROM');
+ if(!toMatches.length) errors.push('TO');
  if(fromMatches.length && toMatches.length && fromMatches[0].index > toMatches[0].index)
-   errors.push('REMARK.ORDER · Sai thứ tự: “từ” phải đứng trước “đến”');
+   errors.push('ORDER');
 
+ if(fromMatches.length && toMatches.length && fromMatches[0].index < toMatches[0].index &&
+    !t.slice(fromMatches[0].index+fromMatches[0][0].length,toMatches[0].index).trim())
+   errors.push('ORIGIN');
  const plateRe=/\(\s*biển\s+kiểm\s+soát\s*:\s*([^)]*?)\s*\)/iu;
  const plate=plateRe.exec(original);
  if(!plate) {
-   errors.push('REMARK.PLATE · Thiếu trường đúng định dạng “(Biển kiểm soát: ...)”');
+   errors.push('PLATE');
  } else {
    const plateValue=plate[1].trim();
-   if(!plateValue) errors.push('REMARK.EMPTY · Biển kiểm soát đang để trống');
-   if(plateValue.length>50) errors.push('REMARK.LENGTH · Biển kiểm soát vượt quá 50 ký tự (hiện tại: '+plateValue.length+' ký tự)');
+   if(!plateValue) errors.push('EMPTY');
+   if(plateValue.length>50) errors.push('LENGTH');
    if(original.slice(plate.index+plate[0].length).trim())
-     errors.push('REMARK.TRAILING · Sau trường Biển kiểm soát không được có nội dung khác');
+     errors.push('TRAILING');
  }
 
  if(toMatches.length){
    const toPos=toMatches[0].index + toMatches[0][0].length;
    const bksPos=plate ? plate.index : original.length;
    const destination=original.slice(toPos,bksPos).trim();
-   if(!destination) errors.push('REMARK.DESTINATION · Thiếu địa chỉ nơi đến sau chữ “đến”');
+   if(!destination) errors.push('DESTINATION');
    const forbidden=[
      ['Bill', /\bbill\b/i],
      ['Booking', /\bbooking\b/i],
@@ -38,7 +60,7 @@ export function validate(text){
    ];
    const found=forbidden.filter(([name,re])=>re.test(destination)).map(([name])=>name);
    if(found.length)
-     errors.push('REMARK.FORBIDDEN · Sau chữ “đến” có thông tin không được phép: '+[...new Set(found)].join(', ')+'. Chỉ được ghi địa chỉ điểm đến');
+     errors.push('FORBIDDEN');
  }
  return [...new Set(errors)];
 }

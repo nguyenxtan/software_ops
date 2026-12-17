@@ -1,4 +1,4 @@
-import { norm, validate } from './remark-rules.js'
+import { norm, validate, groups } from './remark-rules.js'
 import { checkSize } from './remark-size.js'
 
 let workbook=null, errorRows=[], validRows=[], currentView="errors", sheetName="", header=[], remarkIndex=-1, gidInvoice=-1, gidRemark=-1;
@@ -33,6 +33,7 @@ $('file').addEventListener('change',e=>{
  $('download').disabled=true
  $('results').style.display='none'
  $('check').disabled=true
+ $('saved').textContent=''
  report('')
  if(!f)return
  if(!/\.xls[xm]?$/i.test(f.name))return report('Chọn tệp .xlsx, .xls hoặc .xlsm.',true)
@@ -46,7 +47,7 @@ $('check').addEventListener('click',()=>{
  $('check').disabled=true;
  $('file').disabled=true;
  const reader=new FileReader();
- reader.onloadend=()=>{ $('check').disabled=false; $('file').disabled=false; };
+ reader.onloadend=()=>{ if(!saving) unlock() };
  reader.onerror=()=>{ report('Không đọc được tệp.',true); };
  reader.onload=ev=>{
   try{
@@ -75,7 +76,7 @@ $('check').addEventListener('click',()=>{
     if(!norm(text).includes('vận chuyển')) { skipped++; return; }
     checked++;
     const errs=validate(text);
-    const item={excelRow:s.r+i+2, invoice:gidInvoice>=0?r[gidInvoice]:'', remark:gidRemark>=0?r[gidRemark]:'', text, errors:errs.join('; ')};
+    const item={excelRow:s.r+i+2, invoice:gidInvoice>=0?r[gidInvoice]:'', remark:gidRemark>=0?r[gidRemark]:'', text, errors:errs};
     if(errs.length) errorRows.push(item);
     else { validRows.push(item); pass++; }
    });
@@ -86,7 +87,8 @@ $('check').addEventListener('click',()=>{
    $('results').style.display='block';
    $('download').disabled=errorRows.length===0;
    renderRows(errorRows.length?'errors':'valid');
-   report(!checked?'Không có dòng chứa “vận chuyển” để kiểm tra.':errorRows.length?'Kiểm tra hoàn tất.':'Tất cả các dòng đã kiểm tra đều hợp lệ.');
+   if(errorRows.length) saveLog(errorRows)
+   report(!checked?'Không có dòng chứa “vận chuyển” để kiểm tra.':errorRows.length?'':'Tất cả các dòng đã kiểm tra đều hợp lệ.');
   }catch(err){report('Lỗi: '+err.message,true);}
  };
  reader.readAsArrayBuffer(f);
@@ -107,7 +109,20 @@ function renderRows(view,index=0){
  $('validCard').setAttribute('aria-pressed',String(view==='valid'))
  $('errorCard').setAttribute('aria-pressed',String(view==='errors'))
  document.querySelector('.tablebox').scrollTop=0
- $('body').innerHTML=rows.map(x=>`<tr><td><b>${x.excelRow}</b></td><td>${esc(x.invoice)}</td><td>${esc(x.remark)}</td><td>${esc(x.text)}</td><td class="${x.errors?'error':'good'}">${x.errors?esc(x.errors):'Hợp lệ'}</td></tr>`).join('')||`<tr><td colspan="5" class="${view==="valid"?'warn':'good'}">${view==="valid"?'Không có dòng hợp lệ.':'Không phát hiện dòng lỗi.'}</td></tr>`;
+ $('body').innerHTML=rows.map(x=>`<tr><td><b>${x.excelRow}</b></td>
+ <td>${esc(x.invoice)}<div class="gid">${esc(x.remark)}</div></td>
+ <td><div class="excerpt">${esc(x.text)}</div></td>
+ <td>${x.errors.length ? bullets(x.errors) : '<span class="good">Hợp lệ</span>'}</td></tr>`).join('') ||
+ '<tr><td colspan="4">Không có dòng nào trong nhóm này.</td></tr>'
+ for(const cell of document.querySelectorAll('.excerpt')){
+   if(cell.scrollHeight <= cell.clientHeight+1)continue
+   const button=document.createElement('button')
+   button.className='more'
+   button.textContent='Xem thêm'
+   button.onclick=()=>{button.textContent=cell.classList.toggle('expanded')?'Thu gọn':'Xem thêm'}
+   cell.after(button)
+ }
+
 }
 $('validCard').onclick=()=>renderRows('valid')
 $('errorCard').onclick=()=>renderRows('errors')
@@ -116,9 +131,74 @@ $('next').onclick=()=>renderRows(currentView,page+1)
 
 function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
 $('download').addEventListener('click',()=>{
- const data=[['DÒNG EXCEL','INVOICE_GID','REMARK_GID','REMARK_TEXT','NỘI DUNG LỖI'],...errorRows.map(x=>[x.excelRow,x.invoice,x.remark,x.text,x.errors])];
+ const data=[['DÒNG EXCEL','INVOICE_GID','REMARK_GID','REMARK_TEXT','NỘI DUNG LỖI'],...errorRows.map(x=>[x.excelRow,x.invoice,x.remark,x.text,groups(x.errors).map(pair=>pair.join(' · ')).join('\n')])];
  const ws=XLSX.utils.aoa_to_sheet(data); ws['!cols']=[{wch:13},{wch:34},{wch:34},{wch:90},{wch:65}];
  const wb=XLSX.utils.book_new(); XLSX.utils.book_append_sheet(wb,ws,'Dong_loi');
  XLSX.writeFile(wb,'Bao_cao_loi_REMARK_TEXT.xlsx');
 });
 $('file').disabled=false;
+
+function bullets(ids){
+  return '<ul class="issues">'+groups(ids).map(([code,message])=>
+    `<li><b>${code}</b> ${esc(message)}</li>`).join('')+'</ul>'
+}
+let saving=false
+function unlock(){
+  $('check').disabled=false
+  $('file').disabled=false
+}
+const endpoint='/api/remark-errors'
+async function saveLog(rows){
+  saving=true
+  let count=0
+  $('saved').textContent='Đang lưu nhật ký lỗi…'
+  try{
+    for(let i=0;i<rows.length;i+=1000){
+      const batch=rows.slice(i,i+1000).map(x=>[x.excelRow,...x.errors])
+      const result=await fetch(endpoint,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(batch)})
+      if(!result.ok)throw Error()
+      count+=batch.length
+    }
+    $('saved').textContent=`Đã lưu nhật ký cho ${count} dòng lỗi.`
+  }catch{
+    $('saved').textContent=`Chỉ xác nhận lưu được ${count}/${rows.length} dòng lỗi. Hãy xuất Excel để đối chiếu.`
+  }finally{
+    saving=false
+    unlock()
+  }
+}
+
+let cursor=0
+let loading=false
+async function loadLog(){
+  if(loading)return
+  loading=true
+  $('older').hidden=true
+  const entry=document.createElement('section')
+  $('entries').append(entry)
+  entry.textContent='Đang tải…'
+  try{
+    const response=await fetch(endpoint+'?before='+cursor)
+    if(!response.ok)throw Error()
+    const data=await response.json()
+    if(!data){
+      entry.textContent=cursor?'Đã hết nhật ký.':'Chưa có lỗi được lưu.'
+      return
+    }
+    const time=new Date(data.created*1000).toLocaleString('vi-VN',{timeZone:'Asia/Ho_Chi_Minh'})
+    entry.innerHTML=`<strong>${time} · ${data.issues.length} dòng lỗi</strong>`+
+      data.issues.map(([line,...ids])=>`<div class="logrow"><span>Dòng ${line}</span>${bullets(ids)}</div>`).join('')
+    cursor=data.id
+    $('older').hidden=false
+  }catch{
+    entry.textContent='Không tải được nhật ký. Đóng và thử lại.'
+  }finally{loading=false}
+}
+$('history').onclick=()=>{
+  $('log').showModal()
+  if(loading)return
+  cursor=0
+  $('entries').replaceChildren()
+  loadLog()
+}
+$('older').onclick=loadLog

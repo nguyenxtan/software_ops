@@ -1,0 +1,23 @@
+import {reasons} from '../web/remark-rules.js'
+
+export async function errorLog(request, db, subject) {
+  const reply = (data,status=200) => Response.json(data,{status,headers:{'Cache-Control':'private, no-store'}})
+  if(request.method==='GET'){
+    const before = Number(new URL(request.url).searchParams.get('before')) || Number.MAX_SAFE_INTEGER
+    if(!Number.isSafeInteger(before))return reply({},400)
+    const entry=await db.prepare('SELECT id,created,issues FROM remark_errors WHERE subject=? AND id<? ORDER BY id DESC LIMIT 1').bind(subject,before).first()
+    return reply(entry ? {...entry, issues:JSON.parse(entry.issues)} : null)
+  }
+  if(request.method!=='POST')return reply({},405)
+  if(Number(request.headers.get('content-length'))>95000)return reply({},413)
+  const rows=await request.json().catch(()=>null)
+  if(!Array.isArray(rows)||!rows.length||rows.length>1000)return reply({},400)
+  for(const row of rows){
+    if(!Array.isArray(row)||row.length<2||row.length>11)return reply({},400)
+    const [line,...ids]=row
+    if(!Number.isInteger(line)||line<2||line>1048576||
+       !ids.every(id=>typeof id==='string' && Object.hasOwn(reasons,id)))return reply({},400)
+  }
+  await db.prepare('INSERT INTO remark_errors(subject,issues) VALUES(?,?)').bind(subject,JSON.stringify(rows)).run()
+  return reply({saved:rows.length},201)
+}

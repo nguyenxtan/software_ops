@@ -12,7 +12,7 @@ test('remark template v1 validates destination, order and final plate',()=>{
     [valid+' extra','TRAILING'],
     [valid.replace('từ A đến B','đến B từ A'),'ORDER'],
     [valid.replace('đến B','đến'),'DESTINATION']
-  ]) assert.ok(validate(text).some(x=>x.startsWith('REMARK.'+code+' ')))
+  ]) assert.ok(validate(text).some(x=>x===code))
 })
 test('remark requires login and is the landing page for every role', async()=>{
   assert.equal(menuResponse(null,'remark').status,302)
@@ -36,4 +36,32 @@ test('the highlighted example passes the remark rules', async () => {
   const text = sample.replace(/<[^>]+>/g,'')
   assert.equal(text,'Cước vận chuyển cont CSNU7996876 + TTHQ +Dịch vụ rút ruột + lưu kho bãi + Nâng hạ + phí CSHT + phí phủ bạt + dịch vụ phủ bạt từ Cảng Lạch Huyện đến kho bãi ICD Tân Cảng (Biển kiểm soát: 15H12218)')
   assert.deepEqual(validate(text), [])
+})
+
+import {groups} from '../apps/web/remark-rules.js'
+import {errorLog} from '../apps/api/error-log.js'
+import {DatabaseSync} from 'node:sqlite'
+import {readFileSync} from 'node:fs'
+test('group multiple reasons into three bullets and detect empty departure',()=>{
+  const errors=groups(validate('Vận chuyển A - B (Biển kiểm soát: ) abc'))
+  assert.deepEqual(errors.map(([code])=>code),['DDI','DDEN','BKS'])
+  assert.equal(errors[1][1],'Thiếu chữ “đến” để xác định điểm đến')
+  assert.match(errors[2][1],/trống.*cuối/)
+  assert.deepEqual(validate('Vận chuyển từ đến B (Biển kiểm soát: TEST)'),['ORIGIN'])
+})
+test('log accepts only row numbers and known reasons, separated by account',async()=>{
+  const db=new DatabaseSync(':memory:')
+  db.exec(readFileSync('migrations/0004-remark-errors.sql','utf8'))
+  const store={prepare:sql=>({bind:(...args)=>({
+    run:()=>db.prepare(sql).run(...args),first:()=>db.prepare(sql).get(...args)
+  })})}
+  const call=(actor,body)=>errorLog(new Request('https://example.com/api/remark-errors',
+    body?{method:'POST',body:JSON.stringify(body)}:{}),store,actor)
+  for(const input of [[],[[24]],[[24,'private text']],[[24,'TO','invoice']]]){
+    assert.equal((await call('a',input)).status,400)
+  }
+  assert.equal((await call('a',[[24,'TO']])).status,201)
+  assert.equal(await (await call('b')).json(),null)
+  assert.deepEqual((await (await call('a')).json()).issues,[[24,'TO']])
+  db.close()
 })
